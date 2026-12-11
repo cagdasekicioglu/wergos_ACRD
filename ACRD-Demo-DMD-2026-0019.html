@@ -1,0 +1,718 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ACRD Demo · DMD-2026-0018 · Ülker</title>
+<meta name="claude:search" content="A one-minute click-through product demo of the ABAP Acrobat flow: a requirement document becomes facts, a design, live-typed ABAP code with Turkish comments, test runs, documents and a transport. Dark presentation screen with a step graph on the left and one stage on the right; click Next or play it automatically. Like a guided slide walkthrough.">
+<style>
+:root{--bg:#f3f4f6;--bar:#ffffff;--surface:#ffffff;--soft:#f3f4f6;--line:#dfe2e8;--text:#111318;--muted:#555b66;
+  --blue:#2f3fe0;--blue-soft:#e8eafd;--green:#1e9e5a;--green-soft:#e3f5eb;--amber:#c27a12;--red:#d23c3c;--mag:#c2157a;--mag-soft:#fbe7f2;
+  --mono:"JetBrains Mono","SF Mono",Menlo,Consolas,monospace;--sans:"Instrument Sans","72",-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--text);font:14px/1.45 var(--sans);overflow:hidden}
+.app{height:100vh;display:grid;grid-template-rows:44px 1fr 64px}
+/* top bar like the WergOS frame */
+.top{display:flex;align-items:center;gap:14px;padding:0 18px;background:var(--bar);border-bottom:1px solid var(--line)}
+.top .logo{font-weight:800;letter-spacing:.06em;color:var(--text);font-size:15px}
+.top .logo i{font-style:normal;color:var(--blue)}
+.top .t{font-size:16px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.top .sp{flex:1}
+.top .meta{color:var(--muted);font-size:12px;white-space:nowrap}
+.clock{font:600 13px var(--mono);color:var(--text);background:var(--soft);border:1px solid var(--line);border-radius:6px;padding:3px 9px}
+.main{display:grid;grid-template-columns:minmax(330px,31%) 1fr;gap:14px;padding:14px 18px;min-height:0}
+/* flow column */
+.flow{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:10px 12px;display:flex;flex-direction:column;min-height:0}
+.flow h3{margin:0 0 8px;font-size:11px;letter-spacing:.08em;color:var(--muted);text-transform:uppercase;display:flex;justify-content:space-between}
+.lanes{flex:1;display:grid;grid-template-rows:repeat(8,1fr);min-height:0}
+.lane{display:grid;grid-template-columns:62px 1fr;align-items:center;border-top:1px solid var(--line);min-height:0}
+.lane>span{font-size:10.5px;font-weight:700;color:var(--muted);line-height:1.15}
+.lane>span small{display:block;font-weight:400}
+.jobs{display:flex;flex-wrap:wrap;gap:4px 5px;align-content:center}
+.job{position:relative;font-size:11px;padding:3px 8px 3px 7px;border-radius:5px;background:var(--soft);border:1px solid var(--line);border-left:3px solid #b6bcc6;color:var(--muted);white-space:nowrap;transition:all .35s}
+.job.dec{border-radius:12px;border-left-width:1px}
+.job.run{border-color:var(--blue);border-left-color:var(--blue);color:var(--blue);background:var(--blue-soft);box-shadow:0 0 0 3px rgba(47,63,224,.15)}
+.job.done{border-left-color:var(--green);color:var(--text)}
+.job.dec.done{border-color:var(--green);color:var(--green)}
+.job.ask{border-color:var(--mag);color:var(--mag);background:var(--mag-soft)}
+.job.skip{opacity:.45}
+.job .b{display:inline-block;width:12px;text-align:center;margin-right:4px;font-weight:700}
+.job.done .b{color:var(--green)}
+.job.run .b{animation:spin 1s linear infinite;color:var(--blue)}
+@keyframes spin{to{transform:rotate(360deg)}}
+/* stage */
+.stage{position:relative;background:var(--surface);border:1px solid var(--line);border-radius:10px;overflow:hidden;min-height:0}
+.view{position:absolute;inset:0;padding:22px 26px;display:flex;flex-direction:column;gap:14px;opacity:0;transform:translateY(10px);transition:opacity .35s,transform .35s;pointer-events:none;overflow:hidden}
+.view.on{opacity:1;transform:none;pointer-events:auto}
+.kicker{font-size:11px;font-weight:700;letter-spacing:.1em;color:var(--blue);text-transform:uppercase}
+.view h2{margin:0;font-size:26px;line-height:1.2}
+.view h2 small{display:block;font-size:14px;font-weight:400;color:var(--muted);margin-top:6px}
+.row{display:flex;gap:12px;flex-wrap:wrap}
+.card{background:var(--soft);border:1px solid var(--line);border-radius:10px;padding:12px 14px}
+.stat{min-width:120px}.stat b{display:block;font-size:30px;line-height:1.1}.stat span{color:var(--muted);font-size:12px}
+.chip{display:inline-block;font:12px var(--mono);padding:3px 8px;border-radius:5px;background:var(--bar);border:1px solid var(--line);margin:0 5px 5px 0;opacity:0;transform:scale(.9);transition:all .3s}
+.chip.in{opacity:1;transform:none}
+.chip.sel{border-color:var(--blue);color:#cfe3ff}
+.okline{display:flex;align-items:center;gap:10px;font-size:14px}
+.okline .tick{width:22px;height:22px;border-radius:50%;background:var(--green);color:#fff;display:grid;place-items:center;font-weight:800;font-size:13px;flex:0 0 auto}
+.dec{}
+.decision{display:flex;align-items:center;gap:12px;border:1px solid var(--mag);background:var(--mag-soft);border-radius:10px;padding:10px 14px;transition:all .4s}
+.decision .q{flex:1}
+.decision .q small{display:block;color:var(--muted)}
+.decision .ans{font-weight:700;color:var(--mag);white-space:nowrap}
+.decision.ok{border-color:var(--green);background:var(--green-soft)}
+.decision.ok .ans{color:var(--green)}
+.paras{font-size:12.5px;display:flex;flex-direction:column;gap:5px;overflow:hidden;flex:1;min-height:0}
+.para{display:grid;grid-template-columns:42px 1fr;gap:8px;opacity:0;transform:translateX(-8px);transition:all .3s}
+.para.in{opacity:1;transform:none}
+.para b{font:600 11px var(--mono);color:var(--blue)}
+.para.h span{font-weight:700}
+.file{display:flex;gap:12px;align-items:center}
+.file .ic{width:40px;height:48px;border-radius:5px;background:#2b579a;display:grid;place-items:center;font-weight:800;color:#fff;font-size:11px}
+.bars{display:flex;flex-direction:column;gap:8px}
+.br{display:grid;grid-template-columns:210px 1fr 54px;gap:10px;align-items:center;font-size:12.5px}
+.br code{font:12px var(--mono)}
+.br .tr{height:8px;background:var(--bar);border-radius:4px;overflow:hidden}
+.br .tr i{display:block;height:100%;width:0;background:var(--blue);border-radius:4px;transition:width .9s ease-out}
+.br em{font-style:normal;text-align:right;color:var(--muted)}
+.sec{display:grid;grid-template-columns:repeat(2,1fr);gap:6px 18px;font-size:12.5px}
+.sec div{opacity:0;transition:opacity .3s}.sec div.in{opacity:1}
+.sec b{color:var(--blue);font:600 11px var(--mono);margin-right:6px}
+pre.cds{margin:0;background:#fff;border:1px solid var(--line);color:#1b1f24;border-radius:8px;padding:12px 14px;font:12px/1.4 var(--mono);overflow:hidden;flex:1;min-height:0}
+/* SE38 editor (same look as the livecode4 panel) */
+.lc-panel{flex:1;min-height:0;display:flex;flex-direction:column;background:#f2f4f7;color:#1b1f24;border:1px solid #c5ccd6;border-radius:10px;overflow:hidden;font:13px/1.4 Arial,Helvetica,sans-serif;color-scheme:light}
+.lc-title{display:flex;align-items:center;gap:10px;padding:8px 12px;background:#fff;border-bottom:1px solid #d9dee5;font-size:16px;font-weight:600}
+.lc-tools{display:flex;align-items:center;gap:4px;padding:4px 10px;background:#fff;border-bottom:1px solid #d9dee5;white-space:nowrap;overflow:hidden}
+.lc-ico{display:inline-grid;place-items:center;width:24px;height:22px;border-radius:4px;color:#0a6ed1;font-size:14px}
+.lc-ico.r{color:#bb0000}.lc-ico.g{color:#107e3e}.lc-ico.o{color:#e9730c}
+.lc-sep{width:1px;height:18px;background:#d9dee5;margin:0 6px}
+.lc-link{color:#0a6ed1;font-size:12.5px;padding:0 6px}
+.lc-state{display:flex;align-items:center;gap:10px;padding:6px 12px;font-size:12.5px;color:#32363a}
+.lc-field{font:13px "Courier New",Courier,monospace;background:#e8ebef;border-bottom:1px solid #89919a;padding:2px 8px;min-width:150px}
+.lc-pill{border-radius:3px;padding:1px 7px;font-weight:600;font-size:11px;letter-spacing:.02em;white-space:nowrap}
+.lc-pill.live{background:#ffebeb;color:#bb0000}.lc-pill.live::before{content:'';display:inline-block;width:7px;height:7px;border-radius:50%;background:#bb0000;margin-right:6px;animation:lc-p 1.1s infinite}
+.lc-pill.done{background:#f1fdf6;color:#107e3e}
+@keyframes lc-p{0%,100%{opacity:1}50%{opacity:.25}}
+.lc-what{flex:1;color:#556070;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lc-body{flex:1 1 auto;min-height:0;overflow:hidden;margin:0 8px;padding:6px 0 30px;background:#fff;border:1px solid #9aa3ad;border-bottom:0;font:13px/1.34 "Courier New",Courier,monospace;counter-reset:ln}
+.lc-row{display:grid;grid-template-columns:3.2em 1fr;column-gap:14px;counter-increment:ln}
+.lc-no{color:#2a8c8c;text-align:right}
+.lc-code{white-space:pre;padding-right:14px;min-height:17px;overflow:hidden;text-overflow:ellipsis}
+.lc-row.cur{background:#dcefff}
+.lc-row.fresh .lc-code{animation:lc-in .6s ease-out}
+@keyframes lc-in{from{background:#e5f6e9}to{background:transparent}}
+.lc-row.xrow .lc-code{opacity:0;transition:opacity .35s}.lc-row.xrow.show .lc-code{opacity:1}
+.lc-caret{display:inline-block;width:2px;height:15px;background:#1b1f24;vertical-align:-3px;animation:lc-b 1s steps(1) infinite}
+@keyframes lc-b{50%{opacity:0}}
+.lc-k{color:#1a4fd6}.lc-s{color:#2a7d2a}.lc-c{color:#6f7a86;font-style:italic}.lc-n{color:#2a7d2a}.lc-p{color:#a3009e}
+.lc-row.xrow .lc-c{color:#2a8c5c}
+.lc-foot{display:flex;gap:16px;margin:0 8px 8px;padding:4px 10px;border:1px solid #9aa3ad;background:#fff;color:#32363a;font-size:12px;white-space:nowrap}
+/* SAP GUI-like screens for the Runner */
+.gui{background:#f2f4f7;color:#1b1f24;border-radius:8px;border:1px solid #c5ccd6;overflow:hidden;font:12.5px Arial,Helvetica,sans-serif}
+.gui .gt{background:#fff;border-bottom:1px solid #d9dee5;padding:6px 10px;font-weight:600;font-size:14px}
+.gui .gb{padding:10px 12px}
+.gui fieldset{border:1px solid #9aa3ad;border-radius:3px;padding:6px 10px;margin:0}
+.gui legend{font-size:11.5px;color:#32363a;padding:0 4px}
+.gui .f{display:grid;grid-template-columns:200px 120px 30px 120px;gap:6px;align-items:center;margin:3px 0}
+.gui .in{background:#fff;border:1px solid #89919a;height:20px;padding:1px 5px;font:12px "Courier New",monospace}
+.alv{width:100%;border-collapse:collapse;font-size:11.5px;background:#fff}
+.alv th{background:#e5e9ee;border:1px solid #c5ccd6;padding:3px 6px;text-align:left;white-space:nowrap;font-weight:600}
+.alv td{border:1px solid #e1e5ea;padding:2px 6px;white-space:nowrap}
+.alv tr:nth-child(even) td{background:#f7f9fb}
+.alv td.n{text-align:right}
+.docs{display:grid;grid-template-columns:repeat(5,1fr);gap:10px}
+.doc{background:#fff;color:#1b1f24;border-radius:8px;padding:10px;min-height:150px;font-size:11px;box-shadow:0 6px 18px rgba(17,19,24,.14);border:1px solid var(--line);opacity:0;transform:translateY(16px) rotate(-1deg);transition:all .45s}
+.doc.in{opacity:1;transform:none}
+.doc b{display:block;color:#0a6ed1;font:700 11px var(--mono);margin-bottom:4px}
+.doc h4{margin:0 0 6px;font-size:12.5px}
+.doc i{display:block;height:5px;background:#e5e9ee;border-radius:3px;margin:4px 0}
+.finale{align-items:center;justify-content:center;text-align:center}
+.finale .row{justify-content:center}
+.intro{justify-content:center}
+.intro h1{font-size:40px;margin:0;line-height:1.15}
+.intro h1 span{color:var(--blue)}
+.intro p{color:var(--muted);font-size:16px;margin:0;max-width:760px}
+.pipe{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:8px}
+.pipe span{background:var(--soft);border:1px solid var(--line);padding:5px 10px;border-radius:20px;font-size:13px}
+.pipe em{color:var(--muted);font-style:normal}
+/* bottom bar */
+.bottom{display:grid;grid-template-columns:auto 1fr auto;gap:16px;align-items:center;padding:0 18px;background:var(--bar);border-top:1px solid var(--line)}
+.cap{font-size:15px;min-height:22px}
+.cap b{color:var(--blue)}
+.prog{position:absolute;left:0;right:0;bottom:64px;height:3px;background:var(--line)}
+.prog i{display:block;height:100%;background:var(--blue);transition:width .4s}
+.btn{background:var(--soft);color:var(--text);border:1px solid var(--line);border-radius:8px;padding:9px 14px;font:inherit;font-weight:600;cursor:pointer}
+.btn:hover{border-color:var(--blue)}
+.btn.p{background:var(--blue);border-color:var(--blue);color:#fff;min-width:130px}
+.btn.on{border-color:var(--green);color:var(--green)}
+.nav{display:flex;gap:8px;align-items:center}
+.step{font:600 12px var(--mono);color:var(--muted)}
+.hint{color:var(--muted);font-size:11px}
+
+.view.sum{overflow:auto;gap:8px;padding:12px 20px}
+.view.sum h2{font-size:21px}
+.view.sum>*{flex:0 0 auto}
+.kpis{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}
+.kpis .tgt{border:1px dashed var(--green);background:var(--green-soft)}.kpis .tgt b{color:var(--green)}
+.kpis .stat{min-width:0;padding:8px 12px}.kpis .stat b{font-size:23px}.kpis .stat span{font-size:11px}
+.tbar{display:flex;height:22px;border-radius:6px;overflow:hidden;gap:2px}
+.tbar i{display:grid;place-items:center;font:600 11px var(--sans);font-style:normal;color:#fff;min-width:28px;transform-origin:left;transform:scaleX(0);transition:transform .8s ease-out}
+.tbar i.go{transform:none}
+i.agent{background:var(--blue)}i.human{background:var(--mag)}i.fail{background:var(--amber)}i.other{background:#5b6573}
+i.in{background:var(--blue)}i.out{background:#8c93f0}
+.tleg{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:11.5px;color:var(--muted)}
+.tleg i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px;vertical-align:-1px}
+.tleg.sm{margin-top:6px}
+.g2{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:10px}
+.g2 .card{padding:10px 12px;min-width:0}
+.g2 h4{margin:0 0 8px;font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+.ab,.lb{display:grid;grid-template-columns:150px minmax(0,1fr) 52px 54px;gap:8px;align-items:center;font-size:12px;margin:2px 0}
+.lb{grid-template-columns:110px minmax(0,1fr) 52px 54px}
+.lb small{grid-column:1/-1;color:var(--muted);font-size:10.5px;margin:-3px 0 1px}
+.ab .n small{color:var(--muted);font-size:10.5px}
+.trk{display:flex;height:9px;background:var(--bar);border-radius:4px;overflow:hidden}
+.trk i{display:block;height:100%;transform-origin:left;transform:scaleX(0);transition:transform .9s ease-out}
+.trk i.go{transform:none}
+.v{text-align:right;font:12px var(--mono)}.v.c{color:var(--muted)}
+table.dt{width:100%;border-collapse:collapse;font-size:12.5px}
+table.dt td{padding:3px 6px;border-top:1px solid var(--line);vertical-align:top}
+table.dt tr:first-child td{border-top:0}
+table.dt small{color:var(--green);font-size:11px;margin-left:6px}
+table.dt .r{text-align:right;white-space:nowrap;font-family:var(--mono);color:var(--muted)}
+.dg{color:var(--mag);font-family:var(--mono)}
+.rv{display:flex;flex-direction:column;gap:5px;font-size:12px}
+.rv div{display:grid;grid-template-columns:0 150px minmax(0,1fr);gap:8px;padding-left:8px;border-left:3px solid var(--green)}
+.rv div.fail{border-left-color:var(--amber)}.rv div.warn{border-left-color:#8c93f0}
+.rv .t{font-family:var(--mono);color:var(--muted)}
+.main.wide{grid-template-columns:1fr}.main.wide .flow{display:none}
+@media (max-width:1000px){.kpis{grid-template-columns:repeat(3,minmax(0,1fr))}.g2{grid-template-columns:1fr}}
+@media (max-width:1100px){.main{grid-template-columns:1fr}.flow{display:none}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="top">
+    <div class="logo">WERG<i>OS</i></div>
+    <div class="t" id="topTitle"></div>
+    <div class="sp"></div>
+    <div class="meta" id="topMeta"></div>
+    <div class="clock" id="clock" title="Demo süresi">0:00</div>
+  </div>
+  <div class="main">
+    <div class="flow">
+      <h3><span>ACRD Akışı</span><span id="flowCount"></span></h3>
+      <div class="lanes" id="lanes"></div>
+    </div>
+    <div class="stage" id="stage"></div>
+  </div>
+  <div class="prog"><i id="progBar" style="width:0"></i></div>
+  <div class="bottom">
+    <div class="nav"><button class="btn" id="bPrev" title="Geri (←)">◀</button><span class="step" id="stepNo"></span></div>
+    <div class="cap" id="cap"></div>
+    <div class="nav"><span class="hint">→ / Boşluk: ileri</span><button class="btn" id="bAuto" title="Otomatik oynat: tüm akış 1 dakikada">▶ Otomatik (1 dk)</button><button class="btn p" id="bNext">İleri ▶</button></div>
+  </div>
+</div>
+<script>window.DEMO = {"demand": {"id": "DMD-2026-0018", "title": "Ülker · 11.12.2026", "dest": "WER", "program": "ZWER_ULK_001", "summary": "Günlük satış siparişi raporu: belirli bir gün veya tarih aralığında yaratılan SD satış siparişleri, satış organizasyonu ve müşteriye göre salt okunur bir ALV listede."}, "source": {"file": "Spec-003-SAP_Gunluk_Satis_Siparisi_Raporu_Spesifikasyonu.docx", "note": "85 paragraf · 15 başlık · Word (.docx) olarak okundu", "paras": [{"id": "P1", "text": "Günlük satış siparişi listesi", "h": true}, {"id": "P2", "text": "ABAP geliştirme spesifikasyonu, 2 Aralık 2026", "h": false}, {"id": "P3", "text": "Kullanıcı, belirli bir günde veya tarih aralığında açılan müşteri siparişlerini satış organizasyonuna göre listeleyebilmeli. Her siparişin altında mal…", "h": false}, {"id": "P4", "text": "1. Seçim ekranı", "h": true}, {"id": "P5", "text": "Ekran alanı · ABAP alanı · Seçim davranışı", "h": true}, {"id": "P6", "text": "Başlangıç tarihi · P_BAS · Zorunlu. Açılışta SAP sistem tarihi (SY-DATUM).", "h": false}, {"id": "P7", "text": "Bitiş tarihi · P_BIT · Zorunlu. Açılışta SAP sistem tarihi (SY-DATUM).", "h": false}, {"id": "P8", "text": "Sipariş veren müşteri · S_KUNNR · İsteğe bağlı. Tek değer, aralık ve çoklu seçim. Standart müşteri arama yardımı (F4).", "h": false}, {"id": "P9", "text": "Satış organizasyonu · S_VKORG · İsteğe bağlı. Tek değer, aralık ve çoklu seçim. Standart satış organizasyonu arama yardımı (F4).", "h": false}, {"id": "P10", "text": "Seçimin yorumu", "h": true}, {"id": "P11", "text": "Tarih. Filtre, sipariş başlığının yaratılma tarihine (VBAK-ERDAT) uygulanır. İki sınır da dahildir. Aynı tarih girilirse tek gün listelenir. Belge tar…", "h": false}, {"id": "P12", "text": "Birleşim. Müşteri ve satış organizasyonu birlikte girildiğinde iki koşul da sağlanmalıdır. Boş bırakılan isteğe bağlı alan, o boyutta seçimi daraltmaz…", "h": false}, {"id": "P13", "text": "Doğrulama. Başlangıç bitişten sonraysa F8 işlemini durdur ve “Başlangıç tarihi bitiş tarihinden sonra olamaz.” mesajını göster. Tarihlerden biri boşsa…", "h": false}, {"id": "P14", "text": "Belge kapsamı. SAP SD satış siparişleri (VBAK-VBTYP = C) ve bunların güncel kalemleri listelenir. Reddedilen kalemler ret nedeniyle görünür. Geçmiş ta…", "h": false}, {"id": "P15", "text": "SAP kaynağı Satış belgesi başlık alanları", "h": true}, {"id": "P16", "text": "2. Kullanıcının göreceği liste", "h": true}]}, "facts": {"tables": ["VBAK", "VBAP", "VBPA", "ADRC", "KNA1", "VBEP", "KONV", "PRCD_ELEMENTS", "T685T", "Z uyarlama tablosu"], "sel": ["P_BAS Başlangıç tarihi", "P_BIT Bitiş tarihi", "S_KUNNR Sipariş veren müşteri", "S_VKORG Satış organizasyonu"], "stats": [["10", "tablo"], ["4", "seçim alanı"], ["21", "çıktı kolonu"], ["21", "iş kuralı"], ["6", "analiz"]], "probe": "9 tablonun 9'u, 16 alanın 16'sı sistemde bulundu"}, "scout": {"compared": 429, "stats": [["151", "program indekslendi"], ["104", "CDS görünümü"], ["7 sn", "indeksleme"]], "top": [{"name": "ZHULL_I_AB_DEMO_01", "score": 68.5}, {"name": "ZI_DMD_2026_0003", "score": 68.5}, {"name": "ZWERG_C_SALESBYCUST", "score": 47.9}, {"name": "ZCREATEDELIVERY_SEK_CONS", "score": 44.4}]}, "spec": {"version": 1, "file": "DMD-2026-0018-spec-v1.md · Türkçe, 12 bölüm", "sections": ["Amaç ve kullanıcılar", "Kapsam ve kapsam dışı", "Seçim ekranı", "Veri kaynakları ve bağlantılar", "İşleme mantığı ve hesaplamalar", "Çıktı düzeni", "Yetkilendirme", "Mesajlar ve hata yönetimi", "Performans ve veri hacmi", "Kabul testleri", "Teknik tasarım", "Açık noktalar ve değişiklik kaydı"], "stats": [["161", "paragraf"], ["23", "kural"], ["14", "kabul kriteri"], ["40", "test vakası"], ["2", "yetki kontrolü"]]}, "cds": {"name": "ZI_WER_ULK_001", "note": "5 yayımlanmış SAP görünümü birleştiriliyor · 23 alan · claude-sonnet-5-5", "lines": ["@AccessControl.authorizationCheck: #NOT_REQUIRED", "@EndUserText.label: 'Ulker - 11-12-2026'", "@Metadata.ignorePropagatedAnnotations: true", "define view entity ZI_WER_ULK_001", "  as select from i_salesdocumentitem as b", "    inner join i_salesdocument as a on a.salesdocument = b.salesdocument", "    left outer join i_salesdocumentpartner as c on c.salesdocument = a.salesdocument", "    left outer join i_customer as d on d.customer = a.soldtoparty", "    left outer join i_salesdocumentscheduleline as e on e.salesdocument = b.salesdocument and e.salesdocumentitem = b.salesdocumentitem", "{", "  key b.salesdocument                 as b_salesdocument,", "  key b.salesdocumentitem             as salesdocumentitem,", "  key a.salesdocument                 as salesdocument,", "      a.creationdate                  as creationdate,", "      a.soldtoparty                   as soldtoparty,", "      a.salesorganization             as salesorganization,", "      a.transactioncurrency           as transactioncurrency,", "      b.material                      as material,", "      b.salesdocumentitemtext         as salesdocumentitemtext,", "      @Semantics.quantity.unitOfMeasure: 'orderquantityunit'", "      b.orderquantity                 as orderquantity,", "      b.orderquantityunit             as orderquantityunit,"]}, "code": {"program": "ZWER_ULK_001", "version": 2, "model": "claude-opus-5-5", "lines": ["** This code has been generated by WergOS ABAP Acrobat V.1.0", "** Generated    : 11.12.2026 01:36:53 (Europe/Istanbul)", "** SAP system   : WER", "** Demand       : DMD-2026-0018 - Ulker - 11-12-2026", "** Program      : ZWER_ULK_001", "** Specification: v1", "** Model        : claude-opus-5-5", "** Note: changes by hand are not known to WergOS ACRD", "**", "REPORT zwer_ulk_001.", "\" Günlük satış siparişleri (spec: ZSD_R_GUNLUK_SIPARIS / ZSD_GUN_SIP, here ZWER_ULK_001) - read only", "", "DATA gs_sel TYPE zi_wer_ulk_001.", "", "PARAMETERS p_bas TYPE zi_wer_ulk_001-creationdate OBLIGATORY DEFAULT sy-datum. \" Başlangıç tarihi", "PARAMETERS p_bit TYPE zi_wer_ulk_001-creationdate OBLIGATORY DEFAULT sy-datum. \" Bitiş tarihi", "SELECT-OPTIONS s_kunnr FOR gs_sel-soldtoparty. \" Sipariş veren müşteri", "SELECT-OPTIONS s_vkorg FOR gs_sel-salesorganization. \" Satış organizasyonu", "", "TYPES ty_r_kunnr TYPE RANGE OF zi_wer_ulk_001-soldtoparty.", "TYPES ty_r_vkorg TYPE RANGE OF zi_wer_ulk_001-salesorganization.", "TYPES ty_amount TYPE zi_wer_ulk_001-netamount.", "TYPES ty_edatu TYPE zi_wer_ulk_001-deliverydate.", "TYPES ty_vbeln TYPE zi_wer_ulk_001-salesdocument.", "TYPES ty_text20 TYPE c LENGTH 20.", "TYPES ty_text30 TYPE c LENGTH 30.", "TYPES tt_vbeln_set TYPE HASHED TABLE OF ty_vbeln WITH UNIQUE KEY table_line.", "", "TYPES: BEGIN OF ty_head,", "         salesdocument       TYPE zi_wer_ulk_001-salesdocument,", "         creationdate        TYPE zi_wer_ulk_001-creationdate,", "         soldtoparty         TYPE zi_wer_ulk_001-soldtoparty,", "         salesorganization   TYPE zi_wer_ulk_001-salesorganization,", "         transactioncurrency TYPE zi_wer_ulk_001-transactioncurrency,", "       END OF ty_head,", "       tt_head TYPE SORTED TABLE OF ty_head WITH NON-UNIQUE KEY salesdocument.", "", "TYPES: BEGIN OF ty_item_raw,", "         salesdocument           TYPE zi_wer_ulk_001-salesdocument,", "         salesdocumentitem       TYPE zi_wer_ulk_001-salesdocumentitem,", "         material                TYPE zi_wer_ulk_001-material,", "         salesdocumentitemtext   TYPE zi_wer_ulk_001-salesdocumentitemtext,", "         orderquantity           TYPE zi_wer_ulk_001-orderquantity,", "         orderquantityunit       TYPE zi_wer_ulk_001-orderquantityunit,", "         netamount               TYPE zi_wer_ulk_001-netamount,", "         salesdocumentrjcnreason TYPE zi_wer_ulk_001-salesdocumentrjcnreason,", "       END OF ty_item_raw,", "       tt_item_raw TYPE STANDARD TABLE OF ty_item_raw WITH EMPTY KEY.", "", "TYPES: BEGIN OF ty_name,", "         salesdocument TYPE zi_wer_ulk_001-salesdocument,", "         customername  TYPE zi_wer_ulk_001-customername,", "       END OF ty_name,", "       tt_name TYPE STANDARD TABLE OF ty_name WITH EMPTY KEY.", "", "TYPES: BEGIN OF ty_sched,", "         vbeln TYPE zi_wer_ulk_001-salesdocument,", "         posnr TYPE zi_wer_ulk_001-salesdocumentitem,", "         etenr TYPE zi_wer_ulk_001-scheduleline,", "         edatu TYPE ty_edatu,", "         wmeng TYPE zi_wer_ulk_001-schedulelineorderquantity,", "         bmeng TYPE zi_wer_ulk_001-confdorderqtybymatlavailcheck,", "         vrkme TYPE zi_wer_ulk_001-orderquantityunit,", "       END OF ty_sched,", "       tt_sched TYPE STANDARD TABLE OF ty_sched WITH EMPTY KEY.", "", "TYPES: BEGIN OF ty_cond,", "         vbeln      TYPE zi_wer_ulk_001-salesdocument,", "         posnr      TYPE zi_wer_ulk_001-salesdocumentitem,", "         kschl      TYPE c LENGTH 4,", "         vtext      TYPE c LENGTH 20,", "         krech      TYPE c LENGTH 1,", "         kbetr      TYPE decfloat34,", "         kunit      TYPE c LENGTH 5,", "         kpein      TYPE p LENGTH 3 DECIMALS 0,", "         kmein      TYPE zi_wer_ulk_001-orderquantityunit,", "         kwert      TYPE ty_amount,", "         waerk      TYPE zi_wer_ulk_001-transactioncurrency,", "         stunr      TYPE n LENGTH 3,", "         zaehk      TYPE n LENGTH 3,", "         kinak      TYPE c LENGTH 1,", "         kstat      TYPE c LENGTH 1,", "         cond_class TYPE c LENGTH 1, \" D = İndirim, O = Diğer özel koşul, initial = not mapped", "       END OF ty_cond,", "       tt_cond TYPE STANDARD TABLE OF ty_cond WITH EMPTY KEY.", "", "TYPES: BEGIN OF ty_cond_sum,", "         count    TYPE i,", "         discount TYPE ty_amount,", "         status   TYPE ty_text30,", "       END OF ty_cond_sum.", "", "TYPES: BEGIN OF ty_first,", "         edatu      TYPE ty_edatu,", "         sched_type TYPE ty_text20,", "       END OF ty_first.", "", "TYPES: BEGIN OF ty_out,", "         vbeln       TYPE zi_wer_ulk_001-salesdocument,", "         kunnr       TYPE zi_wer_ulk_001-soldtoparty,", "         cust_name   TYPE zi_wer_ulk_001-customername,", "         vkorg       TYPE zi_wer_ulk_001-salesorganization,", "         erdat       TYPE zi_wer_ulk_001-creationdate,", "         waerk       TYPE zi_wer_ulk_001-transactioncurrency,", "         posnr       TYPE zi_wer_ulk_001-salesdocumentitem,", "         matnr       TYPE zi_wer_ulk_001-material,", "         arktx       TYPE zi_wer_ulk_001-salesdocumentitemtext,", "         kwmeng      TYPE zi_wer_ulk_001-orderquantity,", "         vrkme       TYPE zi_wer_ulk_001-orderquantityunit,", "         netwr       TYPE ty_amount,", "         abgru       TYPE zi_wer_ulk_001-salesdocumentrjcnreason,", "         cond_count  TYPE i,", "         discount    TYPE ty_amount,", "         cond_status TYPE ty_text30,", "         first_date  TYPE ty_edatu,", "         sched_type  TYPE ty_text20,", "         sched_count TYPE i,", "         net_open    TYPE ty_amount,", "       END OF ty_out,", "       tt_out TYPE STANDARD TABLE OF ty_out WITH EMPTY KEY.", "", "TYPES: BEGIN OF ty_col_text,", "         name TYPE lvc_fname,", "         text TYPE c LENGTH 40,", "       END OF ty_col_text,", "       tt_col_text TYPE STANDARD TABLE OF ty_col_text WITH EMPTY KEY.", "", "CLASS lcl_data DEFINITION FINAL.", "  PUBLIC SECTION.", "    METHODS read_headers", "      IMPORTING iv_from         TYPE zi_wer_ulk_001-creationdate", "                iv_to           TYPE zi_wer_ulk_001-creationdate", "                it_kunnr        TYPE ty_r_kunnr", "                it_vkorg        TYPE ty_r_vkorg", "      RETURNING VALUE(rt_heads) TYPE tt_head.", "    METHODS read_items", "      IMPORTING it_heads        TYPE tt_head", "      RETURNING VALUE(rt_items) TYPE tt_item_raw.", "    METHODS read_names", "      IMPORTING it_heads        TYPE tt_head", "      RETURNING VALUE(rt_names) TYPE tt_name.", "    METHODS read_schedules", "      IMPORTING it_heads        TYPE tt_head", "      RETURNING VALUE(rt_sched) TYPE tt_sched.", "ENDCLASS.", "", "CLASS lcl_data IMPLEMENTATION.", "  METHOD read_headers.", "    \" §5.2 §5.3 §5.4 §5.5 §2.10 Order headers by ERDAT, customer, sales org and category C", "    SELECT FROM zi_wer_ulk_001", "      FIELDS DISTINCT salesdocument, creationdate, soldtoparty, salesorganization, transactioncurrency", "      WHERE creationdate BETWEEN @iv_from AND @iv_to", "        AND soldtoparty IN @it_kunnr", "        AND salesorganization IN @it_vkorg", "        AND sddocumentcategory = 'C'", "      INTO CORRESPONDING FIELDS OF TABLE @rt_heads.", "  ENDMETHOD.", "", "  METHOD read_items.", "    \" §4.11 §5.5 §5.6 §5.18 §9.10 Items of the authorized headers, read once by key set, last saved values", "    IF it_heads IS INITIAL.", "      RETURN.", "    ENDIF.", "    SELECT FROM zi_wer_ulk_001", "      FIELDS salesdocument, salesdocumentitem, material, salesdocumentitemtext, orderquantity,", "             orderquantityunit, netamount, salesdocumentrjcnreason", "      FOR ALL ENTRIES IN @it_heads", "      WHERE salesdocument = @it_heads-salesdocument", "        AND sddocumentcategory = 'C'", "      INTO CORRESPONDING FIELDS OF TABLE @rt_items.", "  ENDMETHOD.", "", "  METHOD read_names.", "    \" §4.12 Name of the sold-to party (partner function AG) from the document address of the view", "    IF it_heads IS INITIAL.", "      RETURN.", "    ENDIF.", "    SELECT FROM zi_wer_ulk_001", "      FIELDS salesdocument, customername", "      FOR ALL ENTRIES IN @it_heads", "      WHERE salesdocument = @it_heads-salesdocument", "        AND partnerfunction = 'AG'", "      INTO CORRESPONDING FIELDS OF TABLE @rt_names.", "  ENDMETHOD.", "", "  METHOD read_schedules.", "    \" §4.13 §5.7 §9.10 Schedule lines of the authorized orders, read once by key set", "    IF it_heads IS INITIAL.", "      RETURN.", "    ENDIF.", "    SELECT FROM zi_wer_ulk_001", "      FIELDS salesdocument AS vbeln, salesdocumentitem AS posnr, scheduleline AS etenr,", "             deliverydate AS edatu, schedulelineorderquantity AS wmeng,", "             confdorderqtybymatlavailcheck AS bmeng, orderquantityunit AS vrkme", "      FOR ALL ENTRIES IN @it_heads", "      WHERE salesdocument = @it_heads-salesdocument", "        AND scheduleline IS NOT INITIAL", "      INTO CORRESPONDING FIELDS OF TABLE @rt_sched.", "  ENDMETHOD.", "ENDCLASS.", "", "CLASS lcl_logic DEFINITION FINAL.", "  PUBLIC SECTION.", "    CONSTANTS gc_all TYPE c LENGTH 1 VALUE '*'.", "    METHODS validate_date_range", "      IMPORTING iv_from         TYPE zi_wer_ulk_001-creationdate", "                iv_to           TYPE zi_wer_ulk_001-creationdate", "      RETURNING VALUE(rv_valid) TYPE abap_bool.", "    METHODS filter_authorized", "      IMPORTING it_heads        TYPE tt_head", "      RETURNING VALUE(rt_heads) TYPE tt_head.", "    METHODS customer_name", "      IMPORTING it_names       TYPE tt_name", "                iv_vbeln       TYPE ty_vbeln", "      RETURNING VALUE(rv_name) TYPE ty_out-cust_name.", "    METHODS build_items", "      IMPORTING it_heads        TYPE tt_head", "                it_items        TYPE tt_item_raw", "                it_names        TYPE tt_name", "      RETURNING VALUE(rt_items) TYPE tt_out.", "    METHODS select_conditions", "      IMPORTING it_cond        TYPE tt_cond", "      RETURNING VALUE(rt_cond) TYPE tt_cond.", "    METHODS summarize_conditions", "      IMPORTING it_cond            TYPE tt_cond", "                iv_mapping_defined TYPE abap_bool", "      RETURNING VALUE(rs_sum)      TYPE ty_cond_sum.", "    METHODS discount_amount", "      IMPORTING it_cond          TYPE tt_cond", "      RETURNING VALUE(rv_amount) TYPE ty_amount.", "    METHODS condition_unit", "      IMPORTING is_cond        TYPE ty_cond", "      RETURNING VALUE(rv_unit) TYPE ty_cond-kunit.", "    METHODS condition_detail", "      IMPORTING it_cond        TYPE tt_cond", "                iv_vbeln       TYPE ty_out-vbeln", "                iv_posnr       TYPE ty_out-posnr", "      RETURNING VALUE(rt_cond) TYPE tt_cond.", "    METHODS first_schedule", "      IMPORTING it_sched        TYPE tt_sched", "      RETURNING VALUE(rs_first) TYPE ty_first.", "    METHODS schedule_count", "      IMPORTING it_sched        TYPE tt_sched", "      RETURNING VALUE(rv_count) TYPE i.", "    METHODS schedule_detail", "      IMPORTING it_sched        TYPE tt_sched", "                iv_vbeln        TYPE ty_out-vbeln", "                iv_posnr        TYPE ty_out-posnr", "      RETURNING VALUE(rt_sched) TYPE tt_sched.", "    METHODS net_for_subtotal", "      IMPORTING is_item       TYPE ty_out", "      RETURNING VALUE(rv_net) TYPE ty_amount.", "    METHODS order_subtotal", "      IMPORTING it_items        TYPE tt_out", "                iv_vbeln        TYPE ty_out-vbeln", "      RETURNING VALUE(rv_total) TYPE ty_amount.", "    METHODS enrich_items", "      IMPORTING it_sched  TYPE tt_sched", "                it_cond   TYPE tt_cond", "                it_mapped TYPE tt_vbeln_set", "      CHANGING  ct_items  TYPE tt_out.", "  PRIVATE SECTION.", "    TYPES: BEGIN OF ty_auth,", "             vkorg   TYPE zi_wer_ulk_001-salesorganization,", "             vtweg   TYPE c LENGTH 2,", "             spart   TYPE c LENGTH 2,", "             auart   TYPE c LENGTH 4,", "             allowed TYPE abap_bool,", "           END OF ty_auth.", "    DATA mt_auth TYPE HASHED TABLE OF ty_auth WITH UNIQUE KEY vkorg vtweg spart auart.", "    METHODS is_authorized", "      IMPORTING iv_vkorg          TYPE zi_wer_ulk_001-salesorganization", "                iv_vtweg          TYPE ty_auth-vtweg", "                iv_spart          TYPE ty_auth-spart", "                iv_auart          TYPE ty_auth-auart", "      RETURNING VALUE(rv_allowed) TYPE abap_bool.", "ENDCLASS.", "", "CLASS lcl_logic IMPLEMENTATION.", "  METHOD validate_date_range.", "    \" §5.1 §3.6 Start date must not be after end date; equal dates list one day", "    rv_valid = xsdbool( iv_from <= iv_to ).", "  ENDMETHOD.", "", "  METHOD filter_authorized.", "    \" §2.5 §3.8 §5.5 §10.11 Headers without display authorization are left out before items are read", "    \" Distribution channel, division and order type are not in the view: checked as '*' (full value needed)", "    LOOP AT it_heads INTO DATA(ls_head).", "      IF is_authorized( iv_vkorg = ls_head-salesorganization", "                        iv_vtweg = CONV #( gc_all )", "                        iv_spart = CONV #( gc_all )", "                        iv_auart = CONV #( gc_all ) ) = abap_true.", "        INSERT ls_head INTO TABLE rt_heads.", "      ENDIF.", "    ENDLOOP.", "  ENDMETHOD.", "", "  METHOD is_authorized.", "    \" §2.5 §9.11 Authorization per sales area and order type, result reused for the same combination", "    READ TABLE mt_auth INTO DATA(ls_auth)", "         WITH TABLE KEY vkorg = iv_vkorg vtweg = iv_vtweg spart = iv_spart auart = iv_auart.", "    IF sy-subrc = 0.", "      rv_allowed = ls_auth-allowed.", "      RETURN.", "    ENDIF.", "    AUTHORITY-CHECK OBJECT 'V_VBAK_VKO'", "      ID 'VKORG' FIELD iv_vkorg", "      ID 'VTWEG' FIELD iv_vtweg", "      ID 'SPART' FIELD iv_spart", "      ID 'ACTVT' FIELD '03'.", "    rv_allowed = xsdbool( sy-subrc = 0 ).", "    IF rv_allowed = abap_true.", "      AUTHORITY-CHECK OBJECT 'V_VBAK_AAT'", "        ID 'AUART' FIELD iv_auart", "        ID 'ACTVT' FIELD '03'.", "      rv_allowed = xsdbool( sy-subrc = 0 ).", "    ENDIF.", "    INSERT VALUE #( vkorg = iv_vkorg vtweg = iv_vtweg spart = iv_spart auart = iv_auart", "                    allowed = rv_allowed ) INTO TABLE mt_auth.", "  ENDMETHOD.", "", "  METHOD customer_name.", "    \" §4.12 Name of the header sold-to party (AG); the view gives the document address or KNA1 name", "    LOOP AT it_names INTO DATA(ls_name) WHERE salesdocument = iv_vbeln AND customername IS NOT INITIAL.", "      rv_name = ls_name-customername.", "      RETURN.", "    ENDLOOP.", "  ENDMETHOD.", "", "  METHOD build_items.", "    \" §4.11 §5.4 §5.7 §5.8 §5.18 §6.22 One row per item (VBELN, POSNR), rejected items kept, saved values", "    DATA lt_items TYPE SORTED TABLE OF ty_item_raw WITH UNIQUE KEY salesdocument salesdocumentitem.", "    LOOP AT it_items INTO DATA(ls_raw).", "      INSERT ls_raw INTO TABLE lt_items.", "    ENDLOOP.", "    LOOP AT lt_items INTO DATA(ls_item).", "      DATA(ls_head) = VALUE ty_head( it_heads[ salesdocument = ls_item-salesdocument ] OPTIONAL ).", "      IF ls_head IS INITIAL.", "        CONTINUE.", "      ENDIF.", "      APPEND VALUE #( vbeln     = ls_head-salesdocument", "                      kunnr     = ls_head-soldtoparty", "                      cust_name = customer_name( it_names = it_names iv_vbeln = ls_head-salesdocument )", "                      vkorg     = ls_head-salesorganization", "                      erdat     = ls_head-creationdate", "                      waerk     = ls_head-transactioncurrency", "                      posnr     = ls_item-salesdocumentitem", "                      matnr     = ls_item-material", "                      arktx     = ls_item-salesdocumentitemtext", "                      kwmeng    = ls_item-orderquantity", "                      vrkme     = ls_item-orderquantityunit", "                      netwr     = ls_item-netamount", "                      abgru     = ls_item-salesdocumentrjcnreason ) TO rt_items.", "    ENDLOOP.", "  ENDMETHOD.", "", "  METHOD select_conditions.", "    \" §5.9 §5.10 §5.11 §5.12 Saved pricing result: mapped, active, non-statistical item lines only", "    rt_cond = VALUE #( FOR ls_cond IN it_cond", "                       WHERE ( cond_class IS NOT INITIAL AND kinak IS INITIAL", "                               AND kstat IS INITIAL AND posnr IS NOT INITIAL )", "                       ( ls_cond ) ).", "  ENDMETHOD.", "", "  METHOD summarize_conditions.", "    \" §5.13 Number of special conditions and status text", "    IF iv_mapping_defined = abap_false.", "      rs_sum = VALUE #( count = 0 status = 'Koşul eşlemesi eksik'(014) ).", "      RETURN.", "    ENDIF.", "    rs_sum-count = lines( it_cond ).", "    rs_sum-discount = discount_amount( it_cond ).", "    IF rs_sum-count = 0.", "      rs_sum-status = 'Yok'(013).", "    ENDIF.", "  ENDMETHOD.", "", "  METHOD discount_amount.", "    \" §5.14 §2.7 Signed sum of KWERT of discount class lines; KBETR is never summed", "    rv_amount = REDUCE ty_amount( INIT lv_sum = CONV ty_amount( 0 )", "                                  FOR ls_cond IN it_cond WHERE ( cond_class = 'D' )", "                                  NEXT lv_sum = lv_sum + ls_cond-kwert ).", "  ENDMETHOD.", "", "  METHOD condition_unit.", "    \" §5.15 Percentage conditions (KRECH = A) show %, the others the currency", "    rv_unit = COND #( WHEN is_cond-krech = 'A' THEN '%'", "                      WHEN is_cond-kunit IS NOT INITIAL THEN is_cond-kunit", "                      ELSE is_cond-waerk ).", "  ENDMETHOD.", "", "  METHOD condition_detail.", "    \" §5.15 §6.24 Each condition line of the chosen item in STUNR and ZAEHK order", "    rt_cond = VALUE #( FOR ls_cond IN it_cond WHERE ( vbeln = iv_vbeln AND posnr = iv_posnr ) ( ls_cond ) ).", "    SORT rt_cond BY stunr zaehk.", "    LOOP AT rt_cond ASSIGNING FIELD-SYMBOL(<ls_cond>).", "      <ls_cond>-kunit = condition_unit( <ls_cond> ).", "    ENDLOOP.", "  ENDMETHOD.", "", "  METHOD first_schedule.", "    \" §5.16 First date: confirmed, else requested, else any dated schedule line", "    DATA lv_conf TYPE ty_edatu.", "    DATA lv_req TYPE ty_edatu.", "    DATA lv_plan TYPE ty_edatu.", "    LOOP AT it_sched INTO DATA(ls_sched) WHERE edatu IS NOT INITIAL.", "      IF ls_sched-bmeng > 0 AND ( lv_conf IS INITIAL OR ls_sched-edatu < lv_conf ).", "        lv_conf = ls_sched-edatu.", "      ENDIF.", "      IF ls_sched-wmeng > 0 AND ( lv_req IS INITIAL OR ls_sched-edatu < lv_req ).", "        lv_req = ls_sched-edatu.", "      ENDIF.", "      IF lv_plan IS INITIAL OR ls_sched-edatu < lv_plan.", "        lv_plan = ls_sched-edatu.", "      ENDIF.", "    ENDLOOP.", "    IF lv_conf IS NOT INITIAL.", "      rs_first = VALUE #( edatu = lv_conf sched_type = 'Teyitli'(010) ).", "    ELSEIF lv_req IS NOT INITIAL.", "      rs_first = VALUE #( edatu = lv_req sched_type = 'Talep'(011) ).", "    ELSEIF lv_plan IS NOT INITIAL.", "      rs_first = VALUE #( edatu = lv_plan sched_type = 'Plan satırı'(012) ).", "    ENDIF.", "  ENDMETHOD.", "", "  METHOD schedule_count.", "    \" §5.17 Number of schedule lines of the item, 0 if none", "    rv_count = lines( it_sched ).", "  ENDMETHOD.", "", "  METHOD schedule_detail.", "    \" §5.17 §6.24 All lines of the item by EDATU and ETENR ascending, lines without date last", "    DATA(lt_dated) = VALUE tt_sched( FOR ls_s IN it_sched", "                                     WHERE ( vbeln = iv_vbeln AND posnr = iv_posnr AND edatu IS NOT INITIAL )", "                                     ( ls_s ) ).", "    DATA(lt_undated) = VALUE tt_sched( FOR ls_s IN it_sched", "                                       WHERE ( vbeln = iv_vbeln AND posnr = iv_posnr AND edatu IS INITIAL )", "                                       ( ls_s ) ).", "    SORT lt_dated BY edatu etenr.", "    SORT lt_undated BY etenr.", "    rt_sched = VALUE #( BASE lt_dated ( LINES OF lt_undated ) ).", "  ENDMETHOD.", "", "  METHOD net_for_subtotal.", "    \" §5.19 Only items without rejection reason count for the order subtotal", "    rv_net = COND #( WHEN is_item-abgru IS INITIAL THEN is_item-netwr ELSE 0 ).", "  ENDMETHOD.", "", "  METHOD order_subtotal.", "    \" §5.19 §5.8 Subtotal of an order: NETWR of non-rejected items, each item once", "    rv_total = REDUCE ty_amount( INIT lv_sum = CONV ty_amount( 0 )", "                                 FOR ls_item IN it_items WHERE ( vbeln = iv_vbeln )", "                                 NEXT lv_sum = lv_sum + net_for_subtotal( ls_item ) ).", "  ENDMETHOD.", "", "  METHOD enrich_items.", "    \" §5.7 §5.13 Schedule and condition summaries per item; mapping decided per order; item always kept", "    LOOP AT ct_items ASSIGNING FIELD-SYMBOL(<ls_item>).", "      DATA(lt_item_sched) = VALUE tt_sched( FOR ls_s IN it_sched", "                                            WHERE ( vbeln = <ls_item>-vbeln AND posnr = <ls_item>-posnr )", "                                            ( ls_s ) ).", "      <ls_item>-sched_count = schedule_count( lt_item_sched ).", "      DATA(ls_first) = first_schedule( lt_item_sched ).", "      <ls_item>-first_date = ls_first-edatu.", "      <ls_item>-sched_type = ls_first-sched_type.", "      DATA(lt_item_cond) = VALUE tt_cond( FOR ls_c IN it_cond", "                                          WHERE ( vbeln = <ls_item>-vbeln AND posnr = <ls_item>-posnr )", "                                          ( ls_c ) ).", "      DATA(lv_mapped) = xsdbool( line_exists( it_mapped[ table_line = <ls_item>-vbeln ] ) ).", "      DATA(ls_sum) = summarize_conditions( it_cond            = select_conditions( lt_item_cond )", "                                           iv_mapping_defined = lv_mapped ).", "      <ls_item>-cond_count = ls_sum-count.", "      <ls_item>-discount = ls_sum-discount.", "      <ls_item>-cond_status = ls_sum-status.", "      <ls_item>-net_open = net_for_subtotal( <ls_item> ).", "    ENDLOOP.", "  ENDMETHOD.", "ENDCLASS.", "", "CLASS lcl_output DEFINITION FINAL.", "  PUBLIC SECTION.", "    METHODS constructor IMPORTING io_logic TYPE REF TO lcl_logic.", "    METHODS display", "      IMPORTING it_items TYPE tt_out", "                it_sched TYPE tt_sched", "                it_cond  TYPE tt_cond.", "  PRIVATE SECTION.", "    DATA mo_logic TYPE REF TO lcl_logic.", "    DATA mo_alv TYPE REF TO cl_salv_table.", "    DATA mt_items TYPE tt_out.", "    DATA mt_sched TYPE tt_sched.", "    DATA mt_cond TYPE tt_cond.", "    METHODS on_double_click FOR EVENT double_click OF cl_salv_events_table IMPORTING row column.", "    METHODS show_conditions IMPORTING is_item TYPE ty_out.", "    METHODS show_schedules IMPORTING is_item TYPE ty_out.", "    METHODS set_texts", "      IMPORTING io_columns TYPE REF TO cl_salv_columns_table", "                it_texts   TYPE tt_col_text.", "ENDCLASS.", "", "CLASS lcl_output IMPLEMENTATION.", "  METHOD constructor.", "    \" §6.22-§6.25 Output object with access to the rules for the details", "    mo_logic = io_logic.", "  ENDMETHOD.", "", "  METHOD display.", "    \" §5.20 §5.21 §5.22 §2.6 §6.22 §6.23 §6.25 Read-only ALV grouped by order with subtotal per currency", "    mt_items = it_items.", "    mt_sched = it_sched.", "    mt_cond = it_cond.", "    TRY.", "        cl_salv_table=>factory( IMPORTING r_salv_table = mo_alv", "                                CHANGING  t_table      = mt_items ).", "        mo_alv->get_functions( )->set_all( abap_true ).", "        mo_alv->get_display_settings( )->set_list_header( 'Günlük satış siparişleri'(020) ).", "        DATA(lo_columns) = mo_alv->get_columns( ).", "        lo_columns->set_optimize( abap_true ).", "        set_texts( io_columns = lo_columns", "                   it_texts   = VALUE #(", "                     ( name = 'VBELN'       text = 'Sipariş no'(030) )", "                     ( name = 'KUNNR'       text = 'Sipariş veren müşteri no'(031) )", "                     ( name = 'CUST_NAME'   text = 'Müşteri adı'(032) )", "                     ( name = 'VKORG'       text = 'Satış organizasyonu'(033) )", "                     ( name = 'ERDAT'       text = 'Yaratılma tarihi'(034) )", "                     ( name = 'WAERK'       text = 'Belge para birimi'(035) )", "                     ( name = 'POSNR'       text = 'Kalem'(036) )", "                     ( name = 'MATNR'       text = 'Malzeme no'(037) )", "                     ( name = 'ARKTX'       text = 'Malzeme adı'(038) )", "                     ( name = 'KWMENG'      text = 'Sipariş miktarı'(039) )", "                     ( name = 'VRKME'       text = 'Satış birimi'(041) )", "                     ( name = 'NETWR'       text = 'Net tutar'(042) )", "                     ( name = 'ABGRU'       text = 'Ret nedeni'(043) )", "                     ( name = 'COND_COUNT'  text = 'Özel koşul sayısı'(044) )", "                     ( name = 'DISCOUNT'    text = 'İndirim tutarı'(045) )", "                     ( name = 'COND_STATUS' text = 'Özel koşul durumu metni'(046) )", "                     ( name = 'FIRST_DATE'  text = 'İlk termin'(047) )", "                     ( name = 'SCHED_TYPE'  text = 'Termin türü'(048) )", "                     ( name = 'SCHED_COUNT' text = 'Termin satırı'(049) )", "                     ( name = 'NET_OPEN'    text = 'Ara toplama giren net'(050) ) ) ).", "        lo_columns->get_column( 'NETWR' )->set_currency_column( 'WAERK' ).", "        lo_columns->get_column( 'DISCOUNT' )->set_currency_column( 'WAERK' ).", "        lo_columns->get_column( 'NET_OPEN' )->set_currency_column( 'WAERK' ).", "        lo_columns->get_column( 'KWMENG' )->set_quantity_column( 'VRKME' ).", "        DATA(lo_sorts) = mo_alv->get_sorts( ).", "        lo_sorts->add_sort( columnname = 'VBELN' position = 1 subtotal = abap_true ).", "        lo_sorts->add_sort( columnname = 'POSNR' position = 2 ).", "        mo_alv->get_aggregations( )->add_aggregation( columnname  = 'NET_OPEN'", "                                                      aggregation = if_salv_c_aggregation=>total ).", "        SET HANDLER on_double_click FOR mo_alv->get_event( ).", "        mo_alv->display( ).", "      CATCH cx_salv_error INTO DATA(lx_salv).", "        DATA(lv_msg) = lx_salv->get_text( ).", "        MESSAGE lv_msg TYPE 'S' DISPLAY LIKE 'E'.", "    ENDTRY.", "  ENDMETHOD.", "", "  METHOD on_double_click.", "    \" §6.24 §2.2 §2.3 Double click opens condition or schedule detail of the chosen item only", "    READ TABLE mt_items INTO DATA(ls_item) INDEX row.", "    IF sy-subrc <> 0.", "      RETURN.", "    ENDIF.", "    CASE column.", "      WHEN 'COND_COUNT'.", "        show_conditions( ls_item ).", "      WHEN 'FIRST_DATE' OR 'SCHED_TYPE' OR 'SCHED_COUNT'.", "        show_schedules( ls_item ).", "    ENDCASE.", "  ENDMETHOD.", "", "  METHOD show_conditions.", "    \" §5.15 Condition detail popup of one item", "    DATA(lt_detail) = mo_logic->condition_detail( it_cond  = mo_logic->select_conditions( mt_cond )", "                                                  iv_vbeln = is_item-vbeln", "                                                  iv_posnr = is_item-posnr ).", "    IF lt_detail IS INITIAL.", "      MESSAGE 'Bu kalem için koşul detayı yok.'(015) TYPE 'S'.", "      RETURN.", "    ENDIF.", "    TRY.", "        cl_salv_table=>factory( IMPORTING r_salv_table = DATA(lo_pop)", "                                CHANGING  t_table      = lt_detail ).", "        lo_pop->set_screen_popup( start_column = 5 end_column = 130 start_line = 3 end_line = 15 ).", "        lo_pop->get_display_settings( )->set_list_header( 'Koşul detayı'(021) ).", "        DATA(lo_columns) = lo_pop->get_columns( ).", "        set_texts( io_columns = lo_columns", "                   it_texts   = VALUE #(", "                     ( name = 'VBELN' text = 'Sipariş no'(030) )", "                     ( name = 'POSNR' text = 'Kalem'(036) )", "                     ( name = 'KSCHL' text = 'Koşul türü'(060) )", "                     ( name = 'VTEXT' text = 'Açıklama'(061) )", "                     ( name = 'KRECH' text = 'Hesaplama tipi'(062) )", "                     ( name = 'KBETR' text = 'Tutar / oran'(063) )", "                     ( name = 'KUNIT' text = 'Para birimi / %'(064) )", "                     ( name = 'KPEIN' text = 'Fiyat birimi'(065) )", "                     ( name = 'KMEIN' text = 'Ölçü birimi'(066) )", "                     ( name = 'KWERT' text = 'Koşul değeri'(067) )", "                     ( name = 'WAERK' text = 'Belge para birimi'(035) ) ) ).", "        lo_columns->get_column( 'KWERT' )->set_currency_column( 'WAERK' ).", "        lo_columns->get_column( 'STUNR' )->set_technical( abap_true ).", "        lo_columns->get_column( 'ZAEHK' )->set_technical( abap_true ).", "        lo_columns->get_column( 'KINAK' )->set_technical( abap_true ).", "        lo_columns->get_column( 'KSTAT' )->set_technical( abap_true ).", "        lo_columns->get_column( 'COND_CLASS' )->set_technical( abap_true ).", "        lo_pop->display( ).", "      CATCH cx_salv_error INTO DATA(lx_salv).", "        DATA(lv_msg) = lx_salv->get_text( ).", "        MESSAGE lv_msg TYPE 'S' DISPLAY LIKE 'E'.", "    ENDTRY.", "  ENDMETHOD.", "", "  METHOD show_schedules.", "    \" §5.17 Schedule line detail popup of one item", "    DATA(lt_detail) = mo_logic->schedule_detail( it_sched = mt_sched", "                                                 iv_vbeln = is_item-vbeln", "                                                 iv_posnr = is_item-posnr ).", "    IF lt_detail IS INITIAL.", "      MESSAGE 'Bu kalem için termin satırı yok.'(016) TYPE 'S'.", "      RETURN.", "    ENDIF.", "    TRY.", "        cl_salv_table=>factory( IMPORTING r_salv_table = DATA(lo_pop)", "                                CHANGING  t_table      = lt_detail ).", "        lo_pop->set_screen_popup( start_column = 10 end_column = 110 start_line = 3 end_line = 15 ).", "        lo_pop->get_display_settings( )->set_list_header( 'Termin detayı'(022) ).", "        DATA(lo_columns) = lo_pop->get_columns( ).", "        set_texts( io_columns = lo_columns", "                   it_texts   = VALUE #(", "                     ( name = 'VBELN' text = 'Sipariş no'(030) )", "                     ( name = 'POSNR' text = 'Kalem'(036) )", "                     ( name = 'ETENR' text = 'Termin satırı no'(070) )", "                     ( name = 'EDATU' text = 'Termin tarihi'(071) )", "                     ( name = 'WMENG' text = 'Talep miktarı'(072) )", "                     ( name = 'BMENG' text = 'Teyitli miktar'(073) )", "                     ( name = 'VRKME' text = 'Satış birimi'(041) ) ) ).", "        lo_columns->get_column( 'WMENG' )->set_quantity_column( 'VRKME' ).", "        lo_columns->get_column( 'BMENG' )->set_quantity_column( 'VRKME' ).", "        lo_pop->display( ).", "      CATCH cx_salv_error INTO DATA(lx_salv).", "        DATA(lv_msg) = lx_salv->get_text( ).", "        MESSAGE lv_msg TYPE 'S' DISPLAY LIKE 'E'.", "    ENDTRY.", "  ENDMETHOD.", "", "  METHOD set_texts.", "    \" §6.23 Column headings in the language of the specification", "    LOOP AT it_texts INTO DATA(ls_text).", "      TRY.", "          DATA(lo_column) = io_columns->get_column( ls_text-name ).", "          lo_column->set_long_text( CONV #( ls_text-text ) ).", "          lo_column->set_medium_text( CONV #( ls_text-text ) ).", "          lo_column->set_short_text( CONV #( ls_text-text ) ).", "        CATCH cx_salv_not_found.", "          CONTINUE.", "      ENDTRY.", "    ENDLOOP.", "  ENDMETHOD.", "ENDCLASS.", "", "CLASS lcl_test DEFINITION FINAL FOR TESTING RISK LEVEL HARMLESS DURATION SHORT.", "  PRIVATE SECTION.", "    DATA mo_cut TYPE REF TO lcl_logic.", "    METHODS setup.", "    METHODS t39_order_4500012345 FOR TESTING.", "    METHODS t40_first_confirmed FOR TESTING.", "    METHODS schedule_detail_order FOR TESTING.", "    METHODS unmapped_schema FOR TESTING.", "ENDCLASS.", "", "CLASS lcl_test IMPLEMENTATION.", "  METHOD setup.", "    \" Test fixture", "    mo_cut = NEW #( ).", "  ENDMETHOD.", "", "  METHOD t39_order_4500012345.", "    \" T-39 §5.14 §5.18 §5.19 §10.5 through enrich_items with a mapped schema", "    DATA(lt_cond) = VALUE tt_cond(", "      ( vbeln = '4500012345' posnr = '000010' kschl = 'K007' krech = 'A' kbetr = '-10'", "        kwert = '-100.00' waerk = 'TRY' stunr = '010' zaehk = '001' cond_class = 'D' )", "      ( vbeln = '4500012345' posnr = '000010' kschl = 'ZKMP' krech = 'B' kbetr = '-50'", "        kwert = '-50.00' waerk = 'TRY' stunr = '020' zaehk = '001' cond_class = 'D' ) ).", "    DATA(lt_items) = VALUE tt_out(", "      ( vbeln = '4500012345' posnr = '000010' netwr = '850.00' waerk = 'TRY' )", "      ( vbeln = '4500012345' posnr = '000020' netwr = '250.00' waerk = 'TRY' )", "      ( vbeln = '4500012345' posnr = '000030' netwr = '400.00' waerk = 'TRY' abgru = '01' ) ).", "    mo_cut->enrich_items( EXPORTING it_sched  = VALUE #( )", "                                    it_cond   = lt_cond", "                                    it_mapped = VALUE #( ( '4500012345' ) )", "                          CHANGING  ct_items  = lt_items ).", "    cl_abap_unit_assert=>assert_equals( act = lt_items[ 1 ]-netwr exp = CONV ty_amount( '850.00' ) ).", "    cl_abap_unit_assert=>assert_equals( act = lt_items[ 1 ]-cond_count exp = 2 ).", "    cl_abap_unit_assert=>assert_equals( act = lt_items[ 1 ]-discount exp = CONV ty_amount( '-150.00' ) ).", "    cl_abap_unit_assert=>assert_equals( act = mo_cut->order_subtotal( it_items = lt_items", "                                                                      iv_vbeln = '4500012345' )", "                                        exp = CONV ty_amount( '1100.00' ) ).", "  ENDMETHOD.", "", "  METHOD t40_first_confirmed.", "    \" T-40 §5.16 §10.9", "    DATA(lt_sched) = VALUE tt_sched(", "      ( vbeln = '4500012345' posnr = '000010' etenr = '0001' edatu = '20261204' wmeng = 10 bmeng = 0 vrkme = 'ST' )", "      ( vbeln = '4500012345' posnr = '000010' etenr = '0002' edatu = '20261205' wmeng = 6 bmeng = 6 vrkme = 'ST' )", "      ( vbeln = '4500012345' posnr = '000010' etenr = '0003' edatu = '20261209' wmeng = 4 bmeng = 4 vrkme = 'ST' ) ).", "    DATA(ls_first) = mo_cut->first_schedule( lt_sched ).", "    cl_abap_unit_assert=>assert_equals( act = ls_first-edatu exp = CONV ty_edatu( '20261205' ) ).", "    cl_abap_unit_assert=>assert_equals( act = ls_first-sched_type exp = CONV ty_text20( 'Teyitli' ) ).", "    cl_abap_unit_assert=>assert_equals( act = mo_cut->schedule_count( lt_sched ) exp = 3 ).", "  ENDMETHOD.", "", "  METHOD schedule_detail_order.", "    \" §5.17 Dated lines by EDATU and ETENR, undated lines last", "    DATA(lt_sched) = VALUE tt_sched(", "      ( vbeln = '4500012345' posnr = '000010' etenr = '0003' edatu = '20261209' )", "      ( vbeln = '4500012345' posnr = '000010' etenr = '0004' )", "      ( vbeln = '4500012345' posnr = '000010' etenr = '0002' edatu = '20261205' )", "      ( vbeln = '4500012345' posnr = '000020' etenr = '0001' edatu = '20261201' ) ).", "    DATA(lt_detail) = mo_cut->schedule_detail( it_sched = lt_sched", "                                               iv_vbeln = '4500012345'", "                                               iv_posnr = '000010' ).", "    cl_abap_unit_assert=>assert_equals( act = lines( lt_detail ) exp = 3 ).", "    cl_abap_unit_assert=>assert_equals( act = lt_detail[ 1 ]-etenr exp = lt_sched[ 3 ]-etenr ).", "    cl_abap_unit_assert=>assert_equals( act = lt_detail[ 3 ]-etenr exp = lt_sched[ 2 ]-etenr ).", "  ENDMETHOD.", "", "  METHOD unmapped_schema.", "    \" §5.13 Mapped schema without lines gives 'Yok', missing mapping gives its own status", "    DATA(lt_items) = VALUE tt_out( ( vbeln = '4500000001' posnr = '000010' )", "                                   ( vbeln = '4500000002' posnr = '000010' ) ).", "    mo_cut->enrich_items( EXPORTING it_sched  = VALUE #( )", "                                    it_cond   = VALUE #( )", "                                    it_mapped = VALUE #( ( '4500000001' ) )", "                          CHANGING  ct_items  = lt_items ).", "    cl_abap_unit_assert=>assert_equals( act = lt_items[ 1 ]-cond_status exp = CONV ty_text30( 'Yok' ) ).", "    cl_abap_unit_assert=>assert_equals( act = lt_items[ 2 ]-cond_status", "                                        exp = CONV ty_text30( 'Koşul eşlemesi eksik' ) ).", "  ENDMETHOD.", "ENDCLASS.", "", "AT SELECTION-SCREEN.", "  IF NEW lcl_logic( )->validate_date_range( iv_from = p_bas iv_to = p_bit ) = abap_false.", "    MESSAGE 'Başlangıç tarihi bitiş tarihinden sonra olamaz.'(002) TYPE 'E'.", "  ENDIF.", "", "START-OF-SELECTION.", "  DATA lt_cond TYPE tt_cond.", "  DATA lt_mapped TYPE tt_vbeln_set.", "  DATA(lo_logic) = NEW lcl_logic( ).", "  DATA(lo_data) = NEW lcl_data( ).", "  DATA(lt_heads) = lo_logic->filter_authorized( lo_data->read_headers( iv_from  = p_bas", "                                                                       iv_to    = p_bit", "                                                                       it_kunnr = s_kunnr[]", "                                                                       it_vkorg = s_vkorg[] ) ).", "  DATA(lt_items) = lo_logic->build_items( it_heads = lt_heads", "                                          it_items = lo_data->read_items( lt_heads )", "                                          it_names = lo_data->read_names( lt_heads ) ).", "  IF lt_items IS INITIAL.", "    MESSAGE 'Seçim ölçütlerine uygun, görüntülenebilir satış siparişi bulunamadı.'(003) TYPE 'I'.", "    RETURN.", "  ENDIF.", "  DATA(lt_sched) = lo_data->read_schedules( lt_heads ).", "  \" No source for the saved pricing result and the condition mapping is given: lt_cond and lt_mapped stay empty", "  lo_logic->enrich_items( EXPORTING it_sched  = lt_sched", "                                    it_cond   = lt_cond", "                                    it_mapped = lt_mapped", "                          CHANGING  ct_items  = lt_items ).", "  NEW lcl_output( lo_logic )->display( it_items = lt_items", "                                       it_sched = lt_sched", "                                       it_cond  = lt_cond )."], "nLines": 770, "methods": 31}, "verify": {"system": "Hull · S/4HANA 2025, SAP_BASIS 816, HDB", "checks": ["Sözdizimi hatası yok · ABAP 8.16", "770 satır · 31 metot · 4 unit test", "7 veri setiyle 7 koşu", "Profiler: yavaş nokta yok"], "selTitle": "Günlük Satış Siparişleri · ZWER_ULK_001", "sel": [{"label": "Başlangıç tarihi", "low": "01.04.2026", "req": true}, {"label": "Bitiş tarihi", "low": "13.04.2026", "req": true}, {"label": "Sipariş veren müşteri", "low": "", "high": "", "range": true}, {"label": "Satış organizasyonu", "low": "1710", "high": "", "range": true}], "sets": [["DS-01", "Günlük sipariş girişi – en yoğun satış organizasyonu", "01.04.2026 – 13.04.2026 · * · 1710"], ["DS-02", "Müşteri ve satış organizasyonu birlikte – ay sonu", "01.03.2026 – 31.03.2026 · 0017100001 · 1710"], ["DS-03", "Farklı para birimli satış organizasyonu – yıl sonu", "01.01.2025 – 31.12.2025 · * · 1010"], ["DS-04", "Artık gün sınırı", "29.02.2024 – 29.02.2024 · * · 1010"], ["DS-05", "Verisi olmayan satış organizasyonu", "01.04.2026 – 13.04.2026 · * · 0001"], ["DS-06", "Tüm verilerden sonraki tarih", "14.04.2026 – 13.04.2027 · * · *"], ["DS-07", "Var olmayan satış organizasyonu", "01.04.2026 – 13.04.2026 · * · ZZZZ"]]}, "docs": [{"id": "01", "title": "Teknik Tasarım", "note": "Word · mimari, CDS, veri akışı"}, {"id": "02", "title": "Kullanıcı Kılavuzu", "note": "Word · seçim ekranı ve liste görüntüleriyle"}, {"id": "03", "title": "Test Senaryoları", "note": "Word · veri setleri ve beklenen sonuçlar"}, {"id": "ekranlar/", "title": "Ekran görüntüleri", "note": "SVG · SAP GUI görünümünde"}], "deliver": {"d4": "SE09 isteği, yalnız hedefte geçerli kod çıkarılır, SAP kuralları, kuru çalıştırma.", "d5": "ADT ile hedef sistemin transport isteğine yazılır; istek release edilmez.", "objects": ["Transport isteği S4HK903461 · kuru çalıştırma yeşil", "DDLS ZI_WER_ULK_001 · yeni, aktif", "PROG ZWER_ULK_001 v2 · yeni, aktif"]}, "summary": {"target": 29, "deliverMin": 2, "tsplit": [["Ajanlar çalışıyor", 17, "agent"], ["İnsan kararları", 12, "human"]], "calls": 19, "tin": 377496, "tout": 252958, "cost": 5.9, "agents": [{"key": "coder", "name": "Coder", "calls": 7, "tin": 167528, "tout": 180321, "cost": 3.71, "ms": 1256531, "models": "Opus 5.5 + Sonnet 5.5"}, {"key": "reviewer", "name": "Reviewer", "calls": 2, "tin": 55225, "tout": 17959, "cost": 0.58, "ms": 156353, "models": "Opus 5.5"}, {"key": "cds", "name": "CDS designer", "calls": 1, "tin": 33547, "tout": 4068, "cost": 0.11, "ms": 26425, "models": "Sonnet 5.5"}, {"key": "tester", "name": "Tester", "calls": 1, "tin": 31063, "tout": 6101, "cost": 0.25, "ms": 56653, "models": "Opus 5.5"}, {"key": "breaker", "name": "Breaker", "calls": 1, "tin": 28673, "tout": 4480, "cost": 0.2, "ms": 41142, "models": "Opus 5.5"}, {"key": "specwriter", "name": "Spec writer", "calls": 1, "tin": 14078, "tout": 10392, "cost": 0.26, "ms": 77007, "models": "Opus 5.5"}, {"key": "testdesign", "name": "Test designer", "calls": 1, "tin": 12714, "tout": 10886, "cost": 0.27, "ms": 85278, "models": "Opus 5.5"}, {"key": "facts", "name": "Fact finder", "calls": 1, "tin": 7864, "tout": 7401, "cost": 0.18, "ms": 54344, "models": "Opus 5.5"}, {"key": "preeval", "name": "Pre-evaluator", "calls": 1, "tin": 11042, "tout": 3602, "cost": 0.12, "ms": 29929, "models": "Opus 5.5"}, {"key": "security", "name": "Security checker", "calls": 1, "tin": 5649, "tout": 3092, "cost": 0.08, "ms": 29734, "models": "Opus 5.5"}, {"key": "candidates", "name": "Candidate analyst", "calls": 1, "tin": 6540, "tout": 1803, "cost": 0.06, "ms": 15145, "models": "Opus 5.5"}, {"key": "datasets", "name": "Data set scout", "calls": 1, "tin": 3573, "tout": 2853, "cost": 0.07, "ms": 24692, "models": "Opus 5.5"}], "layers": [{"l": "L1", "name": "Giriş", "tokens": 0, "cost": 0, "agents": "", "code": "Reader"}, {"l": "L2", "name": "Anla", "tokens": 21691, "cost": 0.25, "agents": "Fact finder, Data set scout", "code": "Data probe"}, {"l": "L3", "name": "Keşfet", "tokens": 8343, "cost": 0.06, "agents": "Candidate analyst", "code": "Indexer, Similarity scout"}, {"l": "L4", "name": "Tasarla", "tokens": 71455, "cost": 0.73, "agents": "Spec writer, Test designer, Pre-evaluator, Security checker", "code": ""}, {"l": "L5", "name": "Geliştir", "tokens": 458648, "cost": 4.4, "agents": "Coder, Reviewer, CDS designer", "code": ""}, {"l": "L6", "name": "Doğrula", "tokens": 70317, "cost": 0.45, "agents": "Tester, Breaker", "code": "Runner, Profiler"}, {"l": "L7", "name": "Teslim", "tokens": 0, "cost": 0, "agents": "", "code": "Transporter, Writer"}], "decisions": [{"code": "D1", "q": "Talep olguları doğru mu?", "a": "Evet, devam", "wait": 4.7}, {"code": "D2", "q": "Kullan, genişlet ya da yeni yaz?", "a": "Yeni program yaz", "wait": 0.5}, {"code": "D3", "q": "Spesifikasyon ve testler onaylanıyor mu?", "a": "İkisi de onaylandı", "wait": 16.5}, {"code": "D4", "q": "Hedef sisteme transport hazırlansın mı?", "a": "Evet, transport hazırla", "wait": 0.2}, {"code": "D5", "q": "Hedef sisteme yazılsın mı?", "a": "Hedef sisteme yaz", "wait": 0.4}], "revisions": [["", "Coder · ilk deneme", "2 araç hatası ve 1 duraklatma: otomatik yeniden denendi", "fail"], ["", "Coder · v1", "Program yazıldı ve derlendi (31.055 karakter)", "ok"], ["", "Reviewer · v1", "abaplint + spesifikasyon karşılaştırması: 27 düzeltme noktası", "warn"], ["", "Coder · v2", "27 nokta işlendi: 770 satır, sözdizimi hatası yok", "ok"], ["", "Reviewer · v2", "24 kural tam karşılandı; kalan notlar sonraki sürüme", "warn"], ["", "Runner · Tester · Breaker", "7 veri seti, 40 test vakası, 17 kırma denemesi: bulgular raporda", "ok"], ["", "Coder toplamı", "7 model çağrısı: 4 yazım, 3 otomatik düzeltme turu (sözdizimi, Hull derleme)", "ok"], ["", "Transporter · Writer", "Kuru çalıştırma yeşil, S4HK903461, 2 nesne aktif", "ok"]]}};</script>
+<script>
+(() => {
+const D = window.DEMO;
+const $ = (s, el = document) => el.querySelector(s);
+const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+
+const KW = new Set(`REPORT PROGRAM DATA TYPES TYPE TYPE-POOLS CONSTANTS PARAMETERS PARAMETER SELECT-OPTIONS SELECTION-SCREEN TABLES
+CLASS ENDCLASS DEFINITION IMPLEMENTATION METHOD METHODS ENDMETHOD CLASS-METHODS CLASS-DATA PUBLIC PROTECTED PRIVATE SECTION FINAL CREATE
+INTERFACE ENDINTERFACE INTERFACES FOR TESTING RISK LEVEL HARMLESS DURATION SHORT ABSTRACT INHERITING FROM REDEFINITION
+IMPORTING EXPORTING CHANGING RETURNING RAISING VALUE REFERENCE OPTIONAL DEFAULT EXCEPTIONS
+SELECT ENDSELECT SINGLE FROM INTO CORRESPONDING FIELDS OF TABLE APPENDING WHERE AND OR NOT IN BETWEEN LIKE IS NULL INITIAL BOUND ASSIGNED
+INNER LEFT OUTER JOIN ON GROUP BY ORDER ASCENDING DESCENDING HAVING UP TO ROWS DISTINCT AS ALL ENTRIES EXISTS
+LOOP AT ENDLOOP READ WITH KEY BINARY SEARCH INDEX TRANSPORTING NO ASSIGNING APPEND INSERT MODIFY DELETE COLLECT SORT CLEAR FREE REFRESH
+ADJACENT DUPLICATES COMPARING LINES DESCRIBE IF ELSEIF ELSE ENDIF CASE WHEN OTHERS ENDCASE DO TIMES ENDDO WHILE ENDWHILE CONTINUE EXIT RETURN CHECK
+TRY CATCH ENDTRY CLEANUP RAISE EXCEPTION NEW CAST REF CONV COND SWITCH REDUCE FILTER LET THEN BASE NEXT INIT
+MESSAGE DISPLAY LIKE AUTHORITY-CHECK OBJECT ID FIELD FIELD-SYMBOLS ASSIGN UNASSIGN CALL FUNCTION BEGIN END BLOCK FRAME TITLE OBLIGATORY
+START-OF-SELECTION END-OF-SELECTION INITIALIZATION AT SELECTION-SCREEN OUTPUT LINE-SIZE NO-SCROLLING STANDARD SORTED HASHED UNIQUE NON-UNIQUE EMPTY
+CHECKBOX RADIOBUTTON MODIF MEMORY LOWER CASE DEFINITION LOAD ME`.split(/\s+/));
+const escH = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+
+/** One line of ABAP → HTML with colour spans (comments, strings, keywords, numbers). */
+function highlight(line) {
+  const l = String(line);
+  if (/^\*/.test(l)) return `<span class="lc-c">${escH(l)}</span>`;
+  let out = '', i = 0;
+  while (i < l.length) {
+    const ch = l[i];
+    if (ch === '"') { out += `<span class="lc-c">${escH(l.slice(i))}</span>`; break; }
+    if (ch === "'" || ch === '`' || ch === '|') {
+      let j = i + 1;
+      while (j < l.length && l[j] !== ch) j++;
+      out += `<span class="lc-s">${escH(l.slice(i, j + 1))}</span>`; i = j + 1; continue;
+    }
+    const m = /^[A-Za-z_][\w-]*/.exec(l.slice(i));
+    if (m) {
+      const w = m[0], prev = l[i - 1];
+      const kw = KW.has(w.toUpperCase()) && prev !== '-' && prev !== '~' && prev !== '>';
+      out += kw ? `<span class="lc-k">${escH(w)}</span>` : escH(w); i += w.length; continue;
+    }
+    const n = /^\d+/.exec(l.slice(i));
+    if (n && !/[\w]/.test(l[i - 1] || '')) { out += `<span class="lc-n">${n[0]}</span>`; i += n[0].length; continue; }
+    out += '.,:'.includes(ch) ? `<span class="lc-p">${ch}</span>` : escH(ch); i++;
+  }
+  return out;
+}
+
+// ── explanations in Turkish ────────────────────────────────────────────────────────────────────────────────
+const U = (s) => String(s || '').toUpperCase();
+const commentOf = (l) => {
+  if (/^\*/.test(l)) return l.replace(/^\*+\s*/, '').trim();
+  let q = null;
+  for (let k = 0; k < l.length; k++) {
+    const ch = l[k];
+    if (q) { if (ch === q) q = null; continue; }
+    if (ch === "'" || ch === '`' || ch === '|') { q = ch; continue; }
+    if (ch === '"') return l.slice(k + 1).trim();
+  }
+  return null;
+};
+const codeOf = (l) => {
+  if (/^\*/.test(l)) return '';
+  let q = null;
+  for (let k = 0; k < l.length; k++) {
+    const ch = l[k];
+    if (q) { if (ch === q) q = null; continue; }
+    if (ch === "'" || ch === '`' || ch === '|') { q = ch; continue; }
+    if (ch === '"') return l.slice(0, k);
+  }
+  return l;
+};
+
+/**
+ * An explainer that reads the program line by line (it keeps what the statement before was, for statements over several
+ * lines) → explain(line) → Turkish sentence or null (nothing worth saying, such as a closing bracket).
+ */
+function explainer() {
+  let open = null;            // the first word of a statement that has not ended yet (no period)
+  let inClass = null;
+  const one = (raw) => {
+    const comment = commentOf(raw);
+    const code = codeOf(raw).trim();
+    if (!code) {
+      if (comment && /^[-=*_\s]+$/.test(comment)) return null;
+      return comment ? `Açıklama: ${comment.slice(0, 140)}` : null;
+    }
+    const c = code.replace(/\s+/g, ' '), C = U(c);
+    const cont = open;          // a continuation of the statement before
+    const first = C.split(/[\s.(:,]/)[0];
+    open = /[.]\s*$/.test(c) ? null : (cont || first);
+    const name = (re) => { const m = re.exec(c); return m ? U(m[1]) : ''; };
+
+    if (cont) {
+      if (/^FROM\b/.test(C)) return `Kaynak: ${name(/^FROM\s+([\w\/]+)/i)} tablosu/görünümü okunuyor.`;
+      if (/^(INNER |LEFT OUTER |LEFT )?JOIN\b/.test(C)) return `${name(/JOIN\s+([\w\/]+)/i)} tablosu ilişkilendiriliyor (JOIN).`;
+      if (/^ON\b/.test(C)) return 'İki tablonun hangi alanlarla eşleşeceği belirtiliyor.';
+      if (/^FIELDS\b/.test(C)) return 'Okunacak alanlar seçiliyor.';
+      if (/^WHERE\b/.test(C)) return 'Filtre: sadece bu koşula uyan kayıtlar okunuyor.';
+      if (/^(AND|OR)\b/.test(C) && cont === 'SELECT') return 'Filtreye bir koşul daha ekleniyor.';
+      if (/^INTO (CORRESPONDING FIELDS OF )?TABLE\b/.test(C)) return `Sonuç ${name(/TABLE\s+@?(?:DATA\()?([\w]+)/i)} iç tablosuna yazılıyor.`;
+      if (/^INTO\b/.test(C)) return 'Sonuç bir değişkene yazılıyor.';
+      if (/^GROUP BY\b/.test(C)) return 'Kayıtlar gruplanıyor (toplam/özet için).';
+      if (/^ORDER BY\b/.test(C)) return 'Sonuç sıralanıyor.';
+      if (/^FOR ALL ENTRIES\b/.test(C)) return 'Okuma, önceki iç tablodaki her satır için yapılıyor.';
+      if (/^UP TO\b/.test(C)) return 'Okunacak satır sayısı sınırlanıyor.';
+      if (/^(IMPORTING|EXPORTING|CHANGING|RETURNING|RAISING)\b/.test(C) && /METHODS$/.test(cont)) {
+        const w = { IMPORTING: 'Giriş', EXPORTING: 'Çıkış', CHANGING: 'Değişen', RETURNING: 'Dönüş', RAISING: 'Hata' }[C.split(' ')[0]];
+        return `${w} parametresi tanımlanıyor${/^RAISING/.test(C) ? '' : `: ${name(/^\w+\s+(?:VALUE\()?([\w]+)/i)}`}.`;
+      }
+      if (/^(SELECT-OPTIONS|PARAMETERS)$/.test(cont) || cont === 'DATA' || cont === 'TYPES' || cont === 'CONSTANTS') {
+        const m = /^([\w]+)\s+(TYPE|LIKE|FOR)\s+(.+?)[,.]?$/i.exec(c);
+        if (m) return cont === 'SELECT-OPTIONS' ? `Seçim ekranına ${U(m[1])} aralık alanı ekleniyor.` : cont === 'PARAMETERS' ? `Seçim ekranına ${U(m[1])} alanı ekleniyor.`
+          : `${U(m[1])} ${cont === 'TYPES' ? 'tip alanı' : cont === 'CONSTANTS' ? 'sabiti' : 'değişkeni'} tanımlanıyor (${m[3].replace(/[,.]$/, '').slice(0, 40)}).`;
+      }
+      return null;
+    }
+
+    if (/^REPORT\b/.test(C)) return `Program başlığı: ${name(/^REPORT\s+([\w\/]+)/i)} adlı rapor programı başlıyor.`;
+    if (/^CLASS\b.*\bDEFINITION\b.*\bFOR TESTING\b/.test(C)) return `${name(/^CLASS\s+([\w]+)/i)}: ABAP Unit test sınıfı tanımlanıyor (otomatik testler).`;
+    if (/^CLASS\b.*\bDEFINITION\b.*\b(DEFERRED|LOAD)\b/.test(C)) return `${name(/^CLASS\s+([\w]+)/i)} sınıfı önceden duyuruluyor.`;
+    if (/^CLASS\b.*\bDEFINITION\b/.test(C)) { inClass = name(/^CLASS\s+([\w]+)/i); return `${inClass} yerel sınıfının tanımı başlıyor (neler yapabileceği).`; }
+    if (/^CLASS\b.*\bIMPLEMENTATION\b/.test(C)) { inClass = name(/^CLASS\s+([\w]+)/i); return `${inClass} sınıfının metotlarının kodu başlıyor.`; }
+    if (/^ENDCLASS\b/.test(C)) return 'Sınıf bölümü bitti.';
+    if (/^PUBLIC SECTION\b/.test(C)) return 'Dışarıdan erişilebilen kısım.';
+    if (/^PRIVATE SECTION\b/.test(C)) return 'Sadece sınıfın içinden erişilebilen kısım.';
+    if (/^PROTECTED SECTION\b/.test(C)) return 'Sınıf ve alt sınıfların erişebildiği kısım.';
+    if (/^(CLASS-)?METHODS\b/.test(C)) {
+      const m = name(/^(?:CLASS-)?METHODS:?\s+([\w]+)/i);
+      if (/\bFOR TESTING\b/.test(C)) return `${m} test metodu tanımlanıyor.`;
+      return m ? `${m} metodu tanımlanıyor.` : 'Metotlar tanımlanıyor.';
+    }
+    if (/^METHOD\b/.test(C)) return `${name(/^METHOD\s+([\w~]+)/i)} metodunun kodu başlıyor.`;
+    if (/^ENDMETHOD\b/.test(C)) return 'Metot bitti.';
+    if (/^INTERFACES?\b/.test(C)) return `${name(/^INTERFACES?\s+([\w]+)/i)} arayüzü kullanılıyor.`;
+    if (/^(DATA|FINAL)\(([\w]+)\)\s*=/.test(C)) {
+      const n = name(/^(?:DATA|FINAL)\(([\w]+)\)/i);
+      if (/=\s*NEW\b/.test(C)) return `${n} nesnesi oluşturuluyor.`;
+      if (/=\s*VALUE\b/.test(C)) return `${n} değerlerle dolduruluyor.`;
+      if (/=\s*REDUCE\b/.test(C)) return `${n}: satırlar üzerinden toplam/özet hesaplanıyor.`;
+      const mm = /->\s*([\w]+)\s*\(/.exec(c);
+      return mm ? `${n}: ${U(mm[1])} metodunun sonucu alınıyor.` : `${n} tanımlanıp değer veriliyor.`;
+    }
+    if (/^(CLASS-)?DATA\b/.test(C) && /BEGIN OF/.test(C)) return `${name(/BEGIN OF\s+([\w]+)/i)} yapısı (birden çok alan) tanımlanıyor.`;
+    if (/^TYPES\b/.test(C) && /BEGIN OF/.test(C)) return `${name(/BEGIN OF\s+([\w]+)/i)} yapı tipi (bir satırın alanları) tanımlanıyor.`;
+    if (/^TYPES\b/.test(C) && /END OF/.test(C)) return 'Yapı tipi tamamlandı.';
+    if (/^TYPES\b/.test(C) && /TABLE OF/.test(C)) return `${name(/^TYPES:?\s+([\w]+)/i)} tablo tipi tanımlanıyor.`;
+    if (/^TYPES\b/.test(C)) { const n = name(/^TYPES:?\s+([\w]+)/i); return n ? `${n} tipi tanımlanıyor.` : 'Tipler tanımlanıyor.'; }
+    if (/^CONSTANTS\b/.test(C)) { const n = name(/^CONSTANTS:?\s+([\w]+)/i); return n ? `${n} sabiti tanımlanıyor (değişmeyen değer).` : 'Sabitler tanımlanıyor.'; }
+    if (/^(CLASS-)?DATA\b/.test(C)) {
+      const n = name(/^(?:CLASS-)?DATA:?\s+([\w]+)/i);
+      if (/TABLE OF/.test(C)) return `${n} iç tablosu tanımlanıyor (bellekte satırlar listesi).`;
+      if (/TYPE REF TO/.test(C)) return `${n} nesne referansı tanımlanıyor.`;
+      return n ? `${n} değişkeni tanımlanıyor.` : 'Değişkenler tanımlanıyor.';
+    }
+    if (/^FIELD-SYMBOLS\b/.test(C)) return `${name(/(<[\w]+>)/)} alan sembolü (satıra doğrudan işaretçi) tanımlanıyor.`;
+    if (/^SELECTION-SCREEN BEGIN OF BLOCK\b/.test(C)) return 'Seçim ekranında çerçeveli bir blok açılıyor.';
+    if (/^SELECTION-SCREEN END OF BLOCK\b/.test(C)) return 'Seçim ekranı bloğu kapanıyor.';
+    if (/^SELECTION-SCREEN\b/.test(C)) return 'Seçim ekranı düzeni.';
+    if (/^PARAMETERS\b/.test(C)) {
+      const n = name(/^PARAMETERS:?\s+([\w]+)/i);
+      if (/AS CHECKBOX/.test(C)) return `Seçim ekranına ${n} onay kutusu ekleniyor.`;
+      if (/RADIOBUTTON/.test(C)) return `Seçim ekranına ${n} seçenek düğmesi ekleniyor.`;
+      return n ? `Seçim ekranına ${n} giriş alanı ekleniyor${/OBLIGATORY/.test(C) ? ' (zorunlu)' : ''}.` : 'Seçim ekranı alanları ekleniyor.';
+    }
+    if (/^SELECT-OPTIONS\b/.test(C)) { const n = name(/^SELECT-OPTIONS:?\s+([\w]+)/i); return n ? `Seçim ekranına ${n} aralık/çoklu seçim alanı ekleniyor${/OBLIGATORY/.test(C) ? ' (zorunlu)' : ''}.` : 'Seçim ekranına aralık alanları ekleniyor.'; }
+    if (/^INITIALIZATION\b/.test(C)) return 'Seçim ekranı açılmadan önce çalışan kısım (varsayılan değerler).';
+    if (/^AT SELECTION-SCREEN\b/.test(C)) return 'Kullanıcının girdiği değerler kontrol ediliyor.';
+    if (/^START-OF-SELECTION\b/.test(C)) return 'Kullanıcı Çalıştır (F8) dediğinde program buradan başlıyor.';
+    if (/^END-OF-SELECTION\b/.test(C)) return 'Okuma bittikten sonra çalışan kısım.';
+    if (/^AUTHORITY-CHECK\b/.test(C)) return `Yetki kontrolü: kullanıcının ${name(/OBJECT\s+'([\w]+)'/i) || 'bu'} yetkisi var mı?`;
+    if (/^SELECT\b/.test(C)) {
+      const t = name(/\bFROM\s+([\w\/]+)/i);
+      return t ? `${t} tablosundan/görünümünden veri okunuyor${/\bSINGLE\b/.test(C) ? ' (tek kayıt)' : ''}.` : `Veritabanından veri okunuyor${/\bSINGLE\b/.test(C) ? ' (tek kayıt)' : ''}.`;
+    }
+    if (/^LOOP AT\b/.test(C)) return `${name(/^LOOP AT\s+([\w\->]+)/i)} tablosunun her satırı için döngü başlıyor.`;
+    if (/^ENDLOOP\b/.test(C)) return 'Döngü bitti: sonraki satıra geçiliyor.';
+    if (/^READ TABLE\b/.test(C)) return `${name(/^READ TABLE\s+([\w\->]+)/i)} tablosunda tek satır aranıyor.`;
+    if (/^APPEND\b/.test(C)) { const t = name(/\bTO\s+([\w\->]+)/i); return t ? `Yeni satır ${t} tablosunun sonuna ekleniyor.` : 'Yeni satır hazırlanıp tablonun sonuna ekleniyor.'; }
+    if (/^INSERT\b/.test(C)) return /\bINTO TABLE\b/.test(C) ? `Satır ${name(/INTO TABLE\s+([\w\->]+)/i)} tablosuna ekleniyor.` : 'Kayıt ekleniyor.';
+    if (/^MODIFY\b/.test(C)) return 'Satır güncelleniyor.';
+    if (/^DELETE ADJACENT DUPLICATES\b/.test(C)) return 'Tekrar eden satırlar siliniyor.';
+    if (/^DELETE\b/.test(C)) return 'Koşula uyan satırlar tablodan çıkarılıyor.';
+    if (/^COLLECT\b/.test(C)) return 'Satır, aynı anahtarlı satırla toplanarak ekleniyor.';
+    if (/^SORT\b/.test(C)) return `${name(/^SORT\s+([\w\->]+)/i)} tablosu sıralanıyor.`;
+    if (/^(CLEAR|FREE|REFRESH)\b/.test(C)) return 'Değişken/tablo boşaltılıyor.';
+    if (/^IF\b/.test(C)) {
+      if (/SY-SUBRC\s*(<>|NE)\s*0/.test(C)) return 'Önceki işlem başarısız olduysa…';
+      if (/SY-SUBRC\s*(=|EQ)\s*0/.test(C)) return 'Önceki işlem başarılı olduysa…';
+      if (/IS INITIAL/.test(C) && !/NOT/.test(C)) return 'Değer boşsa…';
+      return 'Koşul kontrolü: doğruysa aşağıdaki satırlar çalışır.';
+    }
+    if (/^ELSEIF\b/.test(C)) return 'Değilse, bu koşula bakılıyor.';
+    if (/^ELSE\b/.test(C)) return 'Koşul doğru değilse burası çalışır.';
+    if (/^ENDIF\b/.test(C)) return null;
+    if (/^CASE\b/.test(C)) return `${name(/^CASE\s+([\w\->]+)/i)} değerine göre farklı yollar seçiliyor.`;
+    if (/^WHEN OTHERS\b/.test(C)) return 'Hiçbir duruma uymazsa…';
+    if (/^WHEN\b/.test(C)) return 'Bu değer için…';
+    if (/^(ENDCASE|ENDDO|ENDWHILE|ENDTRY|ENDSELECT)\b/.test(C)) return null;
+    if (/^DO\b/.test(C)) return 'Tekrar eden döngü başlıyor.';
+    if (/^WHILE\b/.test(C)) return 'Koşul doğru oldukça tekrar eden döngü.';
+    if (/^CHECK\b/.test(C)) return 'Koşul sağlanmıyorsa bu adım atlanıyor.';
+    if (/^CONTINUE\b/.test(C)) return 'Döngünün sonraki satırına geçiliyor.';
+    if (/^EXIT\b/.test(C)) return 'Döngüden/işlemden çıkılıyor.';
+    if (/^RETURN\b/.test(C)) return 'Metottan çıkılıyor.';
+    if (/^TRY\b/.test(C)) return 'Hata yakalama bloğu: buradaki hata programı durdurmaz.';
+    if (/^CATCH\b/.test(C)) return `Hata olursa (${name(/^CATCH\s+([\w]+)/i)}) burası çalışır.`;
+    if (/^RAISE EXCEPTION\b/.test(C)) return 'Hata fırlatılıyor.';
+    if (/^MESSAGE\b/.test(C)) return /TYPE\s+'E'/.test(C) ? 'Kullanıcıya hata mesajı gösteriliyor.' : 'Kullanıcıya mesaj gösteriliyor.';
+    if (/^ASSIGN\b/.test(C)) return 'Alan sembolü bir alana bağlanıyor.';
+    if (/^CALL FUNCTION\b/.test(C)) return `${name(/^CALL FUNCTION\s+'([\w\/]+)'/i)} fonksiyon modülü çağrılıyor.`;
+    if (/CL_SALV_TABLE\s*=>\s*FACTORY/.test(C)) return 'Sonuç için ALV listesi (SALV) oluşturuluyor.';
+    if (/->\s*DISPLAY\s*\(/.test(C)) return 'Liste ekranda gösteriliyor.';
+    if (/CL_ABAP_UNIT_ASSERT\s*=>\s*ASSERT_EQUALS/.test(C)) return 'Test: sonuç beklenen değerle karşılaştırılıyor.';
+    if (/CL_ABAP_UNIT_ASSERT\s*=>/.test(C)) return 'Test: sonucun doğru olduğu kontrol ediliyor.';
+    if (/GET_COLUMNS\s*\(/.test(C)) return 'Listenin sütunları ayarlanıyor.';
+    if (/SET_OPTIMIZE\s*\(/.test(C)) return 'Sütun genişlikleri otomatik ayarlanıyor.';
+    if (/SET_(SHORT|MEDIUM|LONG)_TEXT\s*\(/.test(C)) return 'Sütun başlığı yazılıyor.';
+    if (/GET_FUNCTIONS\s*\(/.test(C)) return 'Listenin araç çubuğu düğmeleri açılıyor.';
+    if (/^DATA\(([\w]+)\)\s*=/.test(C) || /^FINAL\(([\w]+)\)\s*=/.test(C)) {
+      const n = name(/^(?:DATA|FINAL)\(([\w]+)\)/i);
+      if (/=\s*NEW\b/.test(C)) return `${n} nesnesi oluşturuluyor.`;
+      if (/=\s*VALUE\b/.test(C)) return `${n} değerlerle dolduruluyor.`;
+      if (/=\s*REDUCE\b/.test(C)) return `${n}: satırlar üzerinden toplam/özet hesaplanıyor.`;
+      return `${n} tanımlanıp değer veriliyor.`;
+    }
+    if (/^[\w<>\-~]+\s*(\+|-|\*|\/)=/.test(C)) return `${name(/^([\w<>\-~]+)/)} değerine ekleme/hesaplama yapılıyor.`;
+    if (/^[\w<>\-~]+\s*=\s*(NEW)\b/.test(C)) return `${name(/^([\w<>\-~]+)/)} nesnesi oluşturuluyor.`;
+    if (/^[\w<>\-~]+\s*=\s*(COND|SWITCH)\b/.test(C)) return `${name(/^([\w<>\-~]+)/)}: koşula göre değer seçiliyor.`;
+    if (/^[\w<>\-~]+\s*=\s*REDUCE\b/.test(C)) return `${name(/^([\w<>\-~]+)/)}: satırlar üzerinden toplam hesaplanıyor.`;
+    if (/^[\w<>\-~]+\s*=/.test(C)) {
+      const t = name(/^([\w<>\-~]+)/);
+      if (comment) return `${t} hesaplanıyor: ${comment.slice(0, 100)}`;
+      return `${t} alanına değer atanıyor.`;
+    }
+    if (/^[\w<>\-]+\s*(->|=>)\s*[\w]+\s*\(/.test(C) || /^[\w]+\s*\(/.test(C)) {
+      const m = /([\w]+)\s*\(/.exec(c);
+      return `${U(m && m[1])} metodu çağrılıyor${comment ? `: ${comment.slice(0, 80)}` : '.'}`;
+    }
+    return comment ? `Açıklama: ${comment.slice(0, 140)}` : null;
+  };
+  return (raw) => { try { return one(String(raw ?? '')); } catch { return null; } };
+}
+
+
+const hl = highlight;
+
+
+// ── flow graph (the 24 steps and 5 decisions of lib/graph.mjs, by layer) ──
+const LANES = [
+  ['L1', 'Giriş', [['reader', 'Reader']]],
+  ['L2', 'Anla', [['facts', 'Fact finder'], ['D1', 'D1 Olgular', 1], ['probe', 'Data probe'], ['datasets', 'Data set scout']]],
+  ['L3', 'Keşfet', [['indexer', 'Indexer'], ['scout', 'Similarity scout'], ['candidates', 'Candidate analyst'], ['D2', 'D2 Yeni?', 1]]],
+  ['L4', 'Tasarla', [['security', 'Security'], ['specwriter', 'Spec writer'], ['testdesign', 'Test designer'], ['preeval', 'Pre-evaluator'], ['D3', 'D3 Spec', 1]]],
+  ['L5', 'Geliştir', [['cds', 'CDS designer'], ['coder', 'Coder'], ['reviewer', 'Reviewer']]],
+  ['L6', 'Doğrula', [['runner', 'Runner'], ['tester', 'Tester'], ['breaker', 'Breaker'], ['profiler', 'Profiler'], ['D4', 'D4 Transport', 1]]],
+  ['L7', 'Teslim', [['transporter', 'Transporter'], ['D5', 'D5 SAP', 1], ['writer', 'Writer to SAP']]],
+  ['L8', 'Teyit', [['verifier', 'Deploy verifier'], ['wer_request', 'Target request'], ['test_q', 'Test in Q'], ['production', 'Production']]],
+];
+const lanes = $('#lanes');
+lanes.innerHTML = LANES.map(([l, n, jobs]) => `<div class="lane"><span>${l}<small>${n}</small></span><div class="jobs">${
+  jobs.map(([k, t, d]) => `<div class="job${d ? ' dec' : ''}" data-k="${k}"><span class="b"></span>${esc(t)}</div>`).join('')}</div></div>`).join('');
+const ALL = LANES.flatMap((x) => x[2].map((j) => j[0]));
+function setFlow(done, run, ask) {
+  let n = 0;
+  for (const el of lanes.querySelectorAll('.job')) {
+    const k = el.dataset.k, b = el.querySelector('.b');
+    el.classList.remove('done', 'run', 'ask');
+    b.textContent = '';
+    if (run.includes(k)) { el.classList.add('run'); b.textContent = '◌'; }
+    else if (ask.includes(k)) { el.classList.add('ask'); b.textContent = '?'; }
+    else if (done.includes(k)) { el.classList.add('done'); b.textContent = '✓'; n++; }
+  }
+  $('#flowCount').textContent = `${n} / ${ALL.length} adım`;
+}
+
+// ── steps ──
+const views = [];
+const stage = $('#stage');
+function view(html, cls = '') { const v = document.createElement('div'); v.className = `view ${cls}`; v.innerHTML = html; stage.appendChild(v); return v; }
+const tick = (t) => `<div class="okline"><span class="tick">✓</span><span>${t}</span></div>`;
+const decision = (id, q, sub, ans) => `<div class="decision" id="${id}"><div class="q">${q}<small>${sub}</small></div><div class="ans">Talep sahibinin onayı bekleniyor…</div></div>`;
+function approve(v, id, ans) { const d = v.querySelector('#' + id); if (!d) return; d.classList.add('ok'); d.querySelector('.ans').textContent = '✓ ' + ans; }
+const chipsIn = async (v, sel, gap) => { for (const c of v.querySelectorAll(sel)) { if (v._stop) return; c.classList.add('in'); await wait(gap); } };
+
+const L1 = ['reader'], L2 = ['facts', 'D1', 'probe', 'datasets'], L3 = ['indexer', 'scout', 'candidates', 'D2'], L4 = ['security', 'specwriter', 'testdesign', 'preeval', 'D3'];
+const STEPS = [];
+
+// 0 intro
+STEPS.push({
+  cap: `<b>${esc(D.demand.id)}</b> · ${esc(D.demand.title)}: Word'deki bir talepten SAP'de çalışan programa.`, done: [], run: [], ask: [], ms: 3500,
+  html: `<div class="kicker">ABAP Acrobat (ACRD) · WergOS</div>
+    <h1>Bir talep belgesi,<br><span>çalışan bir ABAP programı.</span></h1>
+    <p>${esc(D.demand.summary)}</p>
+    <div class="pipe"><span>📄 Spesifikasyon</span><em>→</em><span>🔎 Olgular</span><em>→</em><span>🧭 Benzer programlar</span><em>→</em><span>📐 Tasarım</span><em>→</em><span>⌨️ Kod</span><em>→</em><span>✅ Test</span><em>→</em><span>📚 Dokümantasyon</span><em>→</em><span>🚚 Transport</span></div>`,
+  cls: 'intro',
+});
+// 1 reader
+STEPS.push({
+  cap: '<b>Reader</b> müşterinin Word belgesini okur ve numaralı paragraflara böler: her karar bir paragraf numarasına dayanır.', done: [], run: L1, ask: [], ms: 5000,
+  html: `<div class="kicker">L1 Giriş · Reader</div><h2>Talep belgesi okundu<small>Her paragraf bir numara alır (P1, P2, …): izlenebilirlik burada başlar.</small></h2>
+    <div class="card file"><div class="ic">DOCX</div><div><b>${esc(D.source.file)}</b><br><span style="color:var(--muted)">${esc(D.source.note)}</span></div></div>
+    <div class="paras">${D.source.paras.map((p) => `<div class="para${p.h ? ' h' : ''}"><b>${esc(p.id)}</b><span>${esc(p.text)}</span></div>`).join('')}</div>`,
+  async play(v) { for (const p of v.querySelectorAll('.para')) { if (v._stop) return; p.classList.add('in'); await wait(220); } },
+  after: { done: L1 },
+});
+// 2 facts + D1
+STEPS.push({
+  cap: '<b>Fact finder</b> talebin olgularını çıkarır: tablolar, seçim alanları, çıktı kolonları, kurallar. Talep sahibi <b>D1</b> kapısında onaylar.', done: L1, run: ['facts'], ask: [], ms: 5000,
+  html: `<div class="kicker">L2 Anla · Fact finder · Data probe · D1</div><h2>Talebin olguları<small>Belgeden çıkarılan, makinenin ve insanın birlikte kontrol edebileceği özet; her olgu kaynak paragrafını taşır.</small></h2>
+    <div class="row">${D.facts.stats.map((s) => `<div class="card stat"><b>${esc(s[0])}</b><span>${esc(s[1])}</span></div>`).join('')}</div>
+    <div><div style="color:var(--muted);font-size:12px;margin-bottom:6px">Okunacak tablolar · Data probe: ${esc(D.facts.probe)}</div>${D.facts.tables.map((t) => `<span class="chip">${esc(t)}</span>`).join('')}</div>
+    <div><div style="color:var(--muted);font-size:12px;margin-bottom:6px">Seçim ekranı</div>${D.facts.sel.map((t) => `<span class="chip sel">${esc(t)}</span>`).join('')}</div>
+    ${decision('d1', 'D1 · Talep olguları doğru mu, açık sorular cevaplandı mı?', 'İnsan onayı: hiçbir ajan bir kapıyı kendisi geçemez.')}`,
+  async play(v) { await chipsIn(v, '.chip', 100); await wait(400); if (v._stop) return; approve(v, 'd1', 'Evet, devam'); setFlow([...L1, ...L2], [], []); },
+});
+// 3 scout + D2
+STEPS.push({
+  cap: `<b>Indexer</b> ve <b>Similarity scout</b> sistemdeki programları tarar: yeniden kullanılabilecek bir şey var mı? Karar <b>D2</b>: yeni program.`, done: [...L1, ...L2], run: ['indexer', 'scout', 'candidates'], ask: [], ms: 5000,
+  html: `<div class="kicker">L3 Keşfet · Indexer · Similarity scout · D2</div><h2>Önce mevcut kodu ara<small>Aynı işi yapan bir program varsa yenisi yazılmaz: kullanılır ya da genişletilir.</small></h2>
+    <div class="row"><div class="card stat"><b id="cmp">0</b><span>nesne karşılaştırıldı</span></div>${D.scout.stats.map((s) => `<div class="card stat"><b>${esc(s[0])}</b><span>${esc(s[1])}</span></div>`).join('')}</div>
+    <div class="bars">${D.scout.top.map((t) => `<div class="br"><code>${esc(t.name)}</code><div class="tr"><i data-w="${t.score}"></i></div><em>%${t.score.toFixed(1).replace('.', ',')}</em></div>`).join('')}</div>
+    ${decision('d2', 'D2 · Kullan, genişlet ya da yeni yaz?', `Yakın program yok: en iyi aday %${D.scout.top[0].score.toFixed(1).replace('.', ',')}. Öneri: yeni program.`)}`,
+  async play(v) {
+    const el = v.querySelector('#cmp'), n = D.scout.compared;
+    for (let i = 1; i <= 20; i++) { if (v._stop) break; el.textContent = Math.round(n * i / 20); await wait(30); }
+    el.textContent = n;
+    v.querySelectorAll('.tr i').forEach((i) => { i.style.width = i.dataset.w + '%'; });
+    await wait(1100); if (v._stop) return; approve(v, 'd2', 'Yeni program: ' + D.demand.program); setFlow([...L1, ...L2, ...L3], [], []);
+  },
+});
+// 4 spec + tests + D3
+STEPS.push({
+  cap: '<b>Spec writer</b> teknik spesifikasyonu yazar, <b>Test designer</b> test vakalarını çıkarır, <b>Security checker</b> yetkileri belirler. <b>D3</b> onayı.', done: [...L1, ...L2, ...L3], run: ['security', 'specwriter', 'testdesign', 'preeval'], ask: [], ms: 5000,
+  html: `<div class="kicker">L4 Tasarla · Spec writer · Test designer · Security · D3</div><h2>Teknik spesifikasyon v${D.spec.version}<small>${esc(D.spec.file)}</small></h2>
+    <div class="row">${D.spec.stats.map((s) => `<div class="card stat"><b>${esc(s[0])}</b><span>${esc(s[1])}</span></div>`).join('')}</div>
+    <div class="card sec">${D.spec.sections.map((s, i) => `<div><b>${String(i + 1).padStart(2, '0')}</b>${esc(s)}</div>`).join('')}</div>
+    ${decision('d3', 'D3 · Spesifikasyon ve testler onaylanıyor mu?', 'Kod, onaylanmış spesifikasyondan yazılır.')}`,
+  async play(v) { for (const s of v.querySelectorAll('.sec div')) { if (v._stop) return; s.classList.add('in'); await wait(100); } await wait(300); if (v._stop) return; approve(v, 'd3', 'İkisi de onaylandı'); setFlow([...L1, ...L2, ...L3, ...L4], [], []); },
+});
+// 5 CDS
+if (D.cds) STEPS.push({
+  cap: `<b>CDS designer</b> birleştirmeyi veritabanına bırakır: SAP'nin yayımlanmış görünümleri üzerinde <b>${esc(D.cds.name)}</b>.`, done: [...L1, ...L2, ...L3, ...L4], run: ['cds'], ask: [], ms: 3500,
+  html: `<div class="kicker">L5 Geliştir · CDS designer</div><h2>CDS görünümü ${esc(D.cds.name)}<small>${esc(D.cds.note)}</small></h2><pre class="cds">${D.cds.lines.map((l) => hl(l)).join('\n')}</pre>`,
+});
+// 6 coder: the live SE38 editor
+const BEFORE_CODE = [...L1, ...L2, ...L3, ...L4, ...(D.cds ? ['cds'] : [])];
+STEPS.push({
+  cap: `<b>Coder</b> programı yazar, canlı: her satırın altında <b>Türkçe açıklama</b> (<code>*</code> yorum satırı). ${D.code.nLines} satır, ${D.code.methods} metot.`, done: BEFORE_CODE, run: ['coder'], ask: [], ms: 15000,
+  html: `<div class="lc-panel"><div class="lc-title">ABAP Editörü: Rapor değiştir ${esc(D.code.program)}</div>
+    <div class="lc-tools"><span class="lc-ico">◀</span><span class="lc-ico">▶</span><span class="lc-sep"></span><span class="lc-ico">✎</span><span class="lc-ico">⧉</span><span class="lc-ico o">⚙</span><span class="lc-ico g">✓</span><span class="lc-ico">⚡</span><span class="lc-sep"></span><span class="lc-ico">⊞</span><span class="lc-ico">≡</span><span class="lc-sep"></span><span class="lc-link">Model</span><span class="lc-link">Pretty Printer</span><span class="lc-link">Metin öğeleri</span></div>
+    <div class="lc-state">Rapor <span class="lc-field">${esc(D.code.program)}</span> <span class="lc-pill live" id="lcPill">CANLI</span><span class="lc-what">${esc(D.code.program)} yazılıyor · v${D.code.version} · ${esc(D.code.model)}</span></div>
+    <div class="lc-body" id="lcBody"></div>
+    <div class="lc-foot"><span id="lcPos">Satır 1, sütun 1</span><span>·</span><span>ABAP</span><span style="flex:1"></span><span id="lcLines">0 satır</span></div></div>`,
+  play: (v) => typeCode(v),
+});
+// 7 verify
+const BEFORE_V = [...BEFORE_CODE, 'coder', 'reviewer'];
+STEPS.push({
+  cap: 'Program <b>Hull</b>\'da derlenir; <b>Runner</b>, <b>Tester</b> ve <b>Profiler</b> onu gerçek veri setleriyle çalıştırır: SAP\'ye yazmadan önce.', done: BEFORE_V, run: ['runner', 'tester', 'breaker', 'profiler'], ask: [], ms: 5500,
+  html: `<div class="kicker">L6 Doğrula · Reviewer · Runner · Tester · Profiler</div><h2>Derlendi ve çalıştırıldı<small>${esc(D.verify.system)} · sistem salt okunur okunur, SAP'ye hiçbir şey yazılmaz.</small></h2>
+    <div class="row" id="vt">${D.verify.checks.map((c) => `<div class="card" style="opacity:.2;transition:opacity .3s">${tick(esc(c))}</div>`).join('')}</div>
+    <div class="row" style="flex-wrap:nowrap;gap:12px;min-height:0;align-items:flex-start">
+      <div class="gui" style="flex:0 0 50%"><div class="gt">${esc(D.verify.selTitle)}</div><div class="gb"><fieldset><legend>Seçim kriterleri</legend>${D.verify.sel.map((f) => `<div class="f"><span>${esc(f.label)}${f.req ? ' <b style="color:#bb0000">*</b>' : ''}</span><span class="in">${esc(f.low || '')}</span><span style="text-align:center;color:#556070">${f.range ? 'ile' : ''}</span>${f.range ? `<span class="in">${esc(f.high || '')}</span>` : '<span></span>'}</div>`).join('')}</fieldset></div></div>
+      <div class="gui" style="flex:1;min-width:0"><div class="gt">Test veri setleri (${D.verify.sets.length})</div><table class="alv" id="sets"><thead><tr><th>Set</th><th>Senaryo</th></tr></thead><tbody></tbody></table></div>
+    </div>`,
+  async play(v) {
+    for (const c of v.querySelectorAll('#vt .card')) { if (v._stop) return; c.style.opacity = 1; await wait(240); }
+    const tb = v.querySelector('#sets tbody');
+    for (const r of D.verify.sets) { if (v._stop) return; tb.insertAdjacentHTML('beforeend', `<tr><td><b>${esc(r[0])}</b></td><td>${esc(r[1])}</td></tr>`); await wait(160); }
+  },
+});
+// 8 doc set
+const BEFORE_DOC = [...BEFORE_V, 'runner', 'tester', 'breaker', 'profiler'];
+STEPS.push({
+  cap: '<b>Doküman seti</b> kendiliğinden oluşur: teknik tasarım, kullanıcı kılavuzu, test senaryoları ve SAP GUI görünümlü ekranlar.', done: BEFORE_DOC, run: [], ask: [], ms: 4500,
+  html: `<div class="kicker">Doküman seti · ${esc(D.demand.id)}_Dokuman_Seti.zip</div><h2>Teslim dokümanları hazır<small>Spesifikasyondan ve gerçek çalıştırmalardan üretilir: elle yazılmaz, kodla aynı kalır.</small></h2>
+    <div class="docs" style="grid-template-columns:repeat(${D.docs.length},1fr)">${D.docs.map((d) => `<div class="doc"><b>${esc(d.id)}</b><h4>${esc(d.title)}</h4>${'<i></i>'.repeat(4)}<i style="width:70%"></i><div style="color:#556070;margin-top:8px">${esc(d.note)}</div></div>`).join('')}</div>`,
+  async play(v) { for (const d of v.querySelectorAll('.doc')) { if (v._stop) return; d.classList.add('in'); await wait(180); } },
+});
+// 9 deliver
+STEPS.push({
+  cap: 'Transport isteği hazırlanır. <b>SAP\'ye yazma yalnız D4 ve D5 onayından sonra</b>: kontrol her zaman sizde.', done: BEFORE_DOC, run: ['transporter'], ask: ['D4'], ms: 4500,
+  html: `<div class="kicker">L7 Teslim · Transporter · D4 · D5 · Writer to SAP</div><h2>SAP'ye teslim: sizin onayınızla<small>Beş karar kapısının beşi de insanda. Transport isteğini WergOS hiçbir zaman kendisi release etmez.</small></h2>
+    ${decision('d4', 'D4 · Testler bitti. Hedef sisteme transport hazırlansın mı?', esc(D.deliver.d4))}
+    ${decision('d5', 'D5 · Kuru çalıştırma yeşil. Hedef sisteme yazılsın ve aktifleştirilsin mi?', esc(D.deliver.d5))}
+    <div class="row" id="objs">${D.deliver.objects.map((o) => `<div class="card" style="opacity:.2;transition:opacity .3s">${tick(esc(o))}</div>`).join('')}</div>`,
+  async play(v) {
+    await wait(800); if (v._stop) return; approve(v, 'd4', 'Evet, transport hazırla'); setFlow([...BEFORE_DOC, 'transporter', 'D4'], [], ['D5']);
+    await wait(800); if (v._stop) return; approve(v, 'd5', 'Hedef sisteme yaz'); setFlow([...BEFORE_DOC, 'transporter', 'D4', 'D5'], ['writer'], []);
+    for (const c of v.querySelectorAll('#objs .card')) { await wait(300); if (v._stop) return; c.style.opacity = 1; }
+    setFlow([...BEFORE_DOC, 'transporter', 'D4', 'D5', 'writer'], [], []);
+  },
+});
+// 10 summary: where the time, the tokens and the money went; what people decided; what was corrected
+const S = D.summary, fmt = (n) => n.toLocaleString('tr-TR'), usd = (n) => n.toLocaleString('tr-TR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const kTok = (n) => n >= 1e6 ? (n / 1e6).toFixed(2).replace('.', ',') + ' M' : Math.round(n / 1000) + ' K';
+const maxA = Math.max(...S.agents.map((a) => a.tin + a.tout)), maxL = Math.max(...S.layers.map((l) => l.tokens));
+STEPS.push({
+  cap: `<b>Özet</b>: normal akışta hedef <b>${S.target} dk</b>; ${S.calls} model çağrısı, ${usd(S.cost)} USD model maliyeti. Her karar bir insanın.`,
+  done: [...BEFORE_DOC, 'transporter', 'D4', 'D5', 'writer'], run: [], ask: [], ms: 4000, wide: true, cls: 'sum',
+  html: `<div class="sh"><div><div class="kicker">${esc(D.demand.id)} · ${esc(D.demand.title)} · Özet</div><h2>Nereye ne harcandı: süre, token, maliyet, kararlar</h2></div></div>
+    <div class="kpis">
+      <div class="card stat tgt"><b>${S.target} dk</b><span>hedef süre: normal akış, test turları hariç</span></div>
+      <div class="card stat"><b>${S.deliverMin} dk</b><span>testlerden SAP'de aktif programa</span></div>
+      <div class="card stat"><b>${S.calls}</b><span>model çağrısı</span></div>
+      <div class="card stat"><b>${kTok(S.tin + S.tout)}</b><span>token (${kTok(S.tin)} giriş · ${kTok(S.tout)} çıkış)</span></div>
+      <div class="card stat"><b>${usd(S.cost)} $</b><span>toplam model maliyeti</span></div>
+      <div class="card stat"><b>5 / 5</b><span>karar insanda</span></div>
+    </div>
+    <div class="tbar">${S.tsplit.map((x) => `<i class="${x[2]}" style="flex:${x[1]}" title="${esc(x[0])}: ${x[1]} dk"><span>${esc(x[0])} · ${x[1]} dk</span></i>`).join('')}</div>
+    <div class="tleg"><span>Hedef ${S.target} dk'nın tahmini dağılımı (normal akış, test turları hariç)</span></div>
+    <div class="g2">
+      <div class="card"><h4>Ajan başına token ve maliyet</h4>${S.agents.map((a) => `<div class="ab" title="${esc(a.models)} · ${fmt(a.tin)} giriş, ${fmt(a.tout)} çıkış token"><span class="n">${esc(a.name)}${a.calls > 1 ? ` <small>×${a.calls}</small>` : ''}</span><span class="trk"><i class="in" style="width:${(a.tin / maxA) * 100}%"></i><i class="out" style="width:${(a.tout / maxA) * 100}%"></i></span><span class="v">${kTok(a.tin + a.tout)}</span><span class="v c">${usd(a.cost)} $</span></div>`).join('')}
+        <div class="tleg sm"><span><i class="in"></i>giriş token</span><span><i class="out"></i>çıkış token</span></div></div>
+      <div class="card"><h4>Süreç adımı başına token</h4>${S.layers.map((l) => `<div class="lb"><span class="n"><b>${l.l}</b> ${esc(l.name)}</span><span class="trk"><i class="in" style="width:${maxL ? (l.tokens / maxL) * 100 : 0}%"></i></span><span class="v">${l.tokens ? kTok(l.tokens) : '0'}</span><span class="v c">${l.tokens ? usd(l.cost) + ' $' : 'kod'}</span><small>${esc([l.agents, l.code && (l.code + ': model yok')].filter(Boolean).join(' · '))}</small></div>`).join('')}</div>
+    </div>
+    <div class="g2">
+      <div class="card"><h4>İnsan onayları</h4><table class="dt"><tbody>${S.decisions.map((d) => `<tr><td><b class="dg">${esc(d.code)}</b></td><td>${esc(d.q)} <small>✓ ${esc(d.a)}</small></td></tr>`).join('')}</tbody></table></div>
+      <div class="card"><h4>Hata düzeltme ve revizyonlar</h4><div class="rv">${S.revisions.map((r) => `<div class="${r[3]}"><span class="t">${esc(r[0])}</span><b>${esc(r[1])}</b><span>${esc(r[2])}</span></div>`).join('')}</div></div>
+    </div>`,
+  async play(v) { requestAnimationFrame(() => v.querySelectorAll('.trk i, .tbar i').forEach((i) => i.classList.add('go'))); },
+});
+
+// ── the live code editor ──
+async function typeCode(v) {
+  const body = v.querySelector('#lcBody'), pos = v.querySelector('#lcPos'), cnt = v.querySelector('#lcLines');
+  const lines = D.code.lines, explain = explainer();
+  // plan: the whole program in ~12 s; the first lines letter by letter, then faster
+  const budget = 12000, t0 = performance.now();
+  let rowsN = 0, notes = 0;
+  const addRow = (cls = '') => { const r = document.createElement('div'); r.className = 'lc-row fresh ' + cls; rowsN++; r.innerHTML = `<span class="lc-no">${rowsN}</span><span class="lc-code"></span>`; body.appendChild(r); return r; };
+  const keep = () => { while (body.children.length > 70) body.removeChild(body.firstChild); body.scrollTop = body.scrollHeight; };
+  for (let i = 0; i < lines.length; i++) {
+    if (v._stop) break;
+    const l = lines[i], r = addRow('cur');
+    body.querySelectorAll('.lc-row.cur').forEach((x) => { if (x !== r) x.classList.remove('cur'); });
+    const code = r.querySelector('.lc-code');
+    const elapsed = performance.now() - t0, left = Math.max(1, lines.length - i), msPer = Math.max(8, (budget - elapsed) / left);
+    if (i < 8 && l.length) {   // the first lines are typed letter by letter
+      const step = Math.max(1, Math.ceil(l.length / 10));
+      for (let k = step; k < l.length + step; k += step) { if (v._stop) break; code.innerHTML = hl(l.slice(0, k)) + '<span class="lc-caret"></span>'; pos.textContent = `Satır ${rowsN}, sütun ${Math.min(k, l.length) + 1}`; await wait(18); }
+    }
+    code.innerHTML = hl(l);
+    const x = explain(l);
+    if (x && !/^\s*\*/.test(l) && !/^\s*"/.test(l)) {
+      const xr = addRow('xrow'); xr.querySelector('.lc-code').innerHTML = `<span class="lc-c">*${esc(x)}</span>`; requestAnimationFrame(() => xr.classList.add('show')); notes++;
+    }
+    cnt.textContent = `${i + 1} satır kod · ${notes} açıklama`; pos.textContent = `Satır ${rowsN}, sütun ${l.length + 1}`;
+    keep();
+    await wait(i < 8 ? 60 : msPer);
+  }
+  if (v._stop) return;
+  body.querySelectorAll('.lc-row.cur').forEach((x) => x.classList.remove('cur'));
+  const p = v.querySelector('#lcPill'); p.className = 'lc-pill done'; p.textContent = 'TAMAMLANDI';
+  v.querySelector('.lc-what').textContent = `${D.code.program} · ${lines.length} satır kod · sözdizimi ve Hull derlemesi başarılı`;
+  setFlow([...BEFORE_CODE, 'coder'], ['reviewer'], []);
+}
+
+// ── player ──
+STEPS.forEach((s) => { s.view = view(s.html, s.cls || ''); });
+let cur = -1, auto = false, autoT = null, t0 = null, clockT = null;
+const total = STEPS.length;
+function show(i) {
+  if (i < 0 || i >= total) return;
+  if (cur >= 0) { STEPS[cur].view._stop = true; STEPS[cur].view.classList.remove('on'); }
+  cur = i;
+  const s = STEPS[i], v = s.view;
+  // fresh view each time (so Back plays it again)
+  const nv = view(s.html, s.cls || ''); stage.replaceChild(nv, v); s.view = nv;
+  requestAnimationFrame(() => { if (STEPS[cur].view === nv) nv.classList.add('on'); });
+  setFlow(s.done, s.run, s.ask);
+  $('.main').classList.toggle('wide', !!s.wide);
+  $('#cap').innerHTML = s.cap;
+  $('#stepNo').textContent = `${i + 1} / ${total}`;
+  $('#progBar').style.width = `${((i + 1) / total) * 100}%`;
+  $('#bNext').textContent = i === total - 1 ? 'Başa dön ↺' : 'İleri ▶';
+  if (i > 0 && !t0) startClock();
+  if (i === total - 1) clearInterval(clockT);
+  if (s.play) s.play(nv);
+  if (auto) { clearTimeout(autoT); if (i < total - 1) autoT = setTimeout(() => show(cur + 1), s.ms); else stopAuto(); }
+}
+function startClock() { t0 = Date.now(); clearInterval(clockT); clockT = setInterval(() => { const s = Math.floor((Date.now() - t0) / 1000); $('#clock').textContent = `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; }, 250); }
+function next() { if (cur === total - 1) { t0 = null; clearInterval(clockT); $('#clock').textContent = '0:00'; show(0); } else show(cur + 1); }
+function stopAuto() { auto = false; clearTimeout(autoT); $('#bAuto').classList.remove('on'); $('#bAuto').textContent = '▶ Otomatik (1 dk)'; }
+$('#bNext').onclick = () => { if (auto) stopAuto(); next(); };
+$('#bPrev').onclick = () => { if (auto) stopAuto(); show(cur - 1); };
+$('#bAuto').onclick = () => {
+  if (auto) return stopAuto();
+  auto = true; $('#bAuto').classList.add('on'); $('#bAuto').textContent = '❚❚ Durdur';
+  t0 = null; clearInterval(clockT); $('#clock').textContent = '0:00'; startClock(); show(cur >= total - 1 || cur < 0 ? 0 : cur);
+};
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'ArrowRight' || e.key === ' ' || e.key === 'PageDown' || e.key === 'Enter') { e.preventDefault(); $('#bNext').click(); }
+  if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); $('#bPrev').click(); }
+});
+$('#topTitle').textContent = `${D.demand.id} · ${D.demand.title}`;
+$('#topMeta').textContent = `Hedef ${D.demand.dest} · Program ${D.demand.program}`;
+show(0);
+})();
+</script>
+</body>
+</html>
